@@ -1,117 +1,174 @@
-<div align="center">
-  <p><b>Featured Sponsors</b></p>
-  <table>
-    <tr>
-      <td align="center" width="50%">
-        <a href="https://go.warp.dev/memos" target="_blank" rel="noopener">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/warpdotdev/brand-assets/refs/heads/main/Logos/Warp-Wordmark-White.png" />
-            <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/warpdotdev/brand-assets/refs/heads/main/Logos/Warp-Wordmark-Black.png" />
-            <img alt="Warp" height="44" src="https://raw.githubusercontent.com/warpdotdev/brand-assets/refs/heads/main/Logos/Warp-Wordmark-Black.png" />
-          </picture>
-          <br/>
-          <span>Warp is an agentic development environment.</span>
-        </a>
-      </td>
-      <td align="center" width="50%">
-        <a href="https://coderabbit.link/usememos" target="_blank" rel="noopener">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="https://victorious-bubble-f69a016683.media.strapiapp.com/White_Typemark_79b9189d19.svg" />
-            <source media="(prefers-color-scheme: light)" srcset="https://victorious-bubble-f69a016683.media.strapiapp.com/Orange_Typemark_43bf516c9d.svg" />
-            <img alt="CodeRabbit" height="44" src="https://victorious-bubble-f69a016683.media.strapiapp.com/Orange_Typemark_43bf516c9d.svg" />
-          </picture>
-          <br/>
-          <span>Cut code review time &amp; bugs in half, instantly.</span>
-        </a>
-      </td>
-    </tr>
-  </table>
-</div>
+# Salon Management System
 
-# Memos
+Self-hosted web application for running a unisex salon: online appointments, specialist schedules, services, and admin operations. Built as a single deployable stack with a Go API and a React customer-facing app.
 
-<img align="right" height="96px" src="https://raw.githubusercontent.com/usememos/.github/refs/heads/main/assets/logo-rounded.png" alt="Memos" />
-
-Open-source, self-hosted note-taking tool built for quick capture. Markdown-native, lightweight, and fully yours.
-
-[![Home](https://img.shields.io/badge/🏠-usememos.com-blue?style=flat-square)](https://usememos.com)
-[![Live Demo](https://img.shields.io/badge/✨-Try%20Demo-orange?style=flat-square)](https://demo.usememos.com/)
-[![Docs](https://img.shields.io/badge/📚-Documentation-green?style=flat-square)](https://usememos.com/docs)
-[![Discord](https://img.shields.io/badge/💬-Discord-5865f2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/tfPJa4UmAv)
-[![Docker Pulls](https://img.shields.io/docker/pulls/neosmemo/memos?style=flat-square&logo=docker)](https://hub.docker.com/r/neosmemo/memos)
-
-<img src="https://raw.githubusercontent.com/usememos/.github/refs/heads/main/assets/demo.png" alt="Memos Demo Screenshot" height="512" />
+The default branding in this repository is **Glowup Unisex Salon**; location name, logo, and copy can be changed in admin settings and static assets.
 
 ## Features
 
-- **Instant Capture** — Timeline-first UI. Open, write, done — no folders to navigate.
-- **Total Data Ownership** — Self-hosted on your infrastructure. Notes stored in Markdown, always portable. Zero telemetry.
-- **Radical Simplicity** — Single Go binary, ~20MB Docker image. One command to deploy with SQLite, MySQL, or PostgreSQL.
-- **Open & Extensible** — MIT-licensed with full REST and gRPC APIs for integration.
+### Customer app
 
-## Quick Start
+| Area | Description |
+|------|-------------|
+| **Home** | Salon location, specialists, and services at a glance |
+| **Book** | Choose date → specialist → service → **morning / afternoon / evening** window → available time slot |
+| **Visit** | Map and directions to the salon |
+| **Profile** | Sign-in, language, and the member’s own appointments |
 
-### Docker (Recommended)
+Booking rules (IST):
+
+- No appointments on past dates or on **closed weekdays** / **bank holidays**
+- At least **15 minutes** notice before the slot start
+- Slots respect **service duration** (15–90 minutes) and **overlap** with existing bookings for the same specialist
+- Day split into three **4-hour periods**: Morning (10:00–14:00), Afternoon (14:00–18:00), Evening (18:00–22:00)
+
+### Admin (Settings)
+
+| Section | Description |
+|---------|-------------|
+| **Location** | Display name, address, map coordinates |
+| **Services** | Name, price, image, duration (15 / 30 / 45 / 60 / 75 / 90 min) |
+| **Specialists** | Staff profiles, services offered, images |
+| **Schedule** | Weekly closed days (e.g. Monday off) |
+| **Holidays** | Salon-wide closed dates |
+| **Rota** | Specialist leave and cover assignments |
+| **Appointments** | Day view, book for any member, reschedule, cancel |
+
+Admins can book **any free 15-minute start** for the day (not limited to period packing rules) and are not subject to the 15-minute-ahead customer rule when booking on behalf of a member.
+
+### Platform
+
+- **Auth** — Local accounts and OAuth / SSO providers
+- **Members** — User roles (admin vs member)
+- **API** — Connect RPC + REST (gRPC-Gateway), OpenAPI from Protocol Buffers
+- **Database** — SQLite (default), MySQL, or PostgreSQL
+- **i18n** — English, Hindi, Marathi (and extensible locale files)
+
+## Tech stack
+
+| Layer | Stack |
+|-------|--------|
+| Backend | Go 1.26, Echo v5, Connect RPC |
+| Frontend | React 18, TypeScript, Vite 7, TanStack Query, Tailwind CSS v4 |
+| API contract | Protocol Buffers (`buf generate`) |
+| Data | SQL migrations for SQLite, MySQL, PostgreSQL |
+
+## Quick start (development)
+
+### Prerequisites
+
+- Go 1.26+
+- Node.js 24+ and [pnpm](https://pnpm.io) 11+
+- [Buf](https://buf.build/docs/installation) (for proto changes)
+
+### 1. Start the API server
 
 ```bash
-docker run -d \
-  --name memos \
-  -p 5230:5230 \
-  -v ~/.memos:/var/opt/memos \
-  neosmemo/memos:stable
+go run ./cmd/memos --port 8081
 ```
 
-Open `http://localhost:5230` and start writing!
+Data is stored under `./.salon-data` by default (SQLite). Use `--data` to point elsewhere.
 
-### Native Binary
+### 2. Start the web dev server
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/usememos/memos/main/scripts/install.sh | sh
+cd web
+pnpm install
+pnpm dev
 ```
 
-### Try the Live Demo
+Open **http://localhost:3001**. The dev server proxies API requests to port **8081**.
 
-Don't want to install yet? Try our [live demo](https://demo.usememos.com/) first!
+### 3. First login
 
-### Other Installation Methods
+Create the first user through the auth flow, then promote them to admin in the database or through your deployment process. Use **Settings** to configure location, services, specialists, and schedule before taking live bookings.
 
-- **Docker Compose** - Recommended for production deployments
-- **Pre-built Binaries** - Available for Linux, macOS, and Windows
-- **Kubernetes** - Helm charts and manifests available
-- **Build from Source** - For development and customization
+## Production build
 
-See our [installation guide](https://usememos.com/docs/deploy) for detailed instructions.
+```bash
+# Frontend → embedded static assets
+cd web && pnpm install && pnpm release
 
-## Contributing
+# Single binary (from repo root)
+go build -o salon-server ./cmd/memos
+./salon-server --port 5230
+```
 
-Contributions are welcome — bug reports, feature suggestions, pull requests, documentation, and translations.
+Or use the multi-stage **Docker** image:
 
-- [Report bugs](https://github.com/usememos/memos/issues/new?template=bug_report.md)
-- [Suggest features](https://github.com/usememos/memos/issues/new?template=feature_request.md)
-- [Submit pull requests](https://github.com/usememos/memos/pulls)
-- [Improve documentation](https://github.com/usememos/dotcom)
-- [Help with translations](https://github.com/usememos/memos/tree/main/web/src/locales)
+```bash
+cd web && pnpm install && pnpm release
+docker build -f scripts/Dockerfile -t salon:latest .
+docker run -d --name salon -p 5230:5230 -v salon-data:/var/opt/memos salon:latest
+```
 
-## Sponsors
-* [**CodeRabbit** - Cut code review time & bugs in half, instantly](https://coderabbit.link/usememos)
-* [**Warp** - The agentic development environment](https://go.warp.dev/memos)
-* [**SSD Nodes** - Affordable VPS hosting for self-hosters](https://ssdnodes.com/?utm_source=memos&utm_medium=sponsor)
-* [**InstaPods** - Get your app online in seconds](https://instapods.com/?utm_source=memos&utm_medium=sponsor) • [Deploy Memos in 30 Seconds](https://instapods.com/apps/memos/?utm_source=memos&utm_medium=sponsor)
+Open **http://localhost:5230**.
 
-Love Memos? [Sponsor us on GitHub](https://github.com/sponsors/usememos) to help keep the project growing!
+## Configuration
 
-## Star History
+| Flag / env | Purpose |
+|------------|---------|
+| `--port` | HTTP listen port (default `5230`) |
+| `--data` | Data directory (database, uploads) |
+| `--mode` | `dev` or `prod` |
 
-[![Star History Chart](https://api.star-history.com/svg?repos=usememos/memos&type=Date)](https://star-history.com/#usememos/memos&Date)
+Database driver and DSN are configured via instance settings (admin **Storage** / system settings) or environment variables supported by the server profile loader.
+
+## Project layout
+
+```
+cmd/memos/              # Server CLI entrypoint
+server/
+  router/api/v1/       # Salon + auth + user APIs
+  router/frontend/     # SPA static hosting
+store/
+  migration/           # SQL schema (sqlite, mysql, postgres)
+  db/                  # Database drivers
+proto/api/v1/          # SalonService and related protos
+web/src/
+  pages/salon/         # Home, Book, Visit, Profile
+  components/Settings/ # Admin salon sections
+  hooks/               # React Query (useSalonQueries, etc.)
+```
+
+Salon-specific API surface lives under `/api/v1/salon/*` (profile, services, workers, rota, holidays, appointments, time slots).
+
+## Common commands
+
+```bash
+# Backend tests
+go test ./...
+go test -v ./store/...
+
+# Lint
+golangci-lint run
+
+# Frontend
+cd web && pnpm lint && pnpm build
+
+# Regenerate protos after editing .proto files
+cd proto && buf generate
+```
+
+See **AGENTS.md** for contributor-oriented architecture notes and conventions.
+
+## Booking flow (summary)
+
+```mermaid
+flowchart LR
+  A[Pick date] --> B[Pick specialist]
+  B --> C[Pick service]
+  C --> D[Pick period]
+  D --> E[Pick slot]
+  E --> F[Confirm]
+```
+
+1. **Date** — Must be open (not closed weekday / holiday / past).
+2. **Specialist** — Only staff bookable on that date (respects rota).
+3. **Service** — Drives duration and which slots fit in a period.
+4. **Period** — Morning, afternoon, or evening (4 hours each, IST).
+5. **Slot** — Duration-aligned starts; unavailable if overlapping or too soon.
 
 ## License
 
-Memos is open-source software licensed under the [MIT License](LICENSE). See our [Privacy Policy](https://usememos.com/privacy) for details on data handling.
-
----
-
-**[Website](https://usememos.com)** • **[Documentation](https://usememos.com/docs)** • **[Demo](https://demo.usememos.com/)** • **[Discord](https://discord.gg/tfPJa4UmAv)** • **[X/Twitter](https://x.com/usememos)**
-
-<a href="https://vercel.com/oss">
-  <img alt="Vercel OSS Program" src="https://vercel.com/oss/program-badge.svg" />
-</a>
+This project is licensed under the [MIT License](LICENSE).
