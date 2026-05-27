@@ -1240,6 +1240,399 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /api/v1/salon/appointments:
+        get:
+            tags:
+                - SalonService
+            description: ListAppointments lists appointments for the current user.
+            operationId: SalonService_ListAppointments
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListAppointmentsResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - SalonService
+            description: CreateAppointment books an appointment for the current user.
+            operationId: SalonService_CreateAppointment
+            parameters:
+                - name: customer
+                  in: query
+                  description: 'Admin only: book on behalf of this user (format: users/{username}).'
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/Appointment'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Appointment'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/v1/salon/appointments/all:
+        get:
+            tags:
+                - SalonService
+            description: ListAllAppointments lists every appointment (admin only).
+            operationId: SalonService_ListAllAppointments
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListAppointmentsResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/v1/salon/holidays:
+        get:
+            tags:
+                - SalonService
+            description: ListSalonHolidays lists bank holidays and other salon-wide closed dates.
+            operationId: SalonService_ListSalonHolidays
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListSalonHolidaysResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - SalonService
+            description: CreateSalonHoliday adds a bank holiday (admin only).
+            operationId: SalonService_CreateSalonHoliday
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SalonHoliday'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SalonHoliday'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/v1/salon/profile:
+        get:
+            tags:
+                - SalonService
+            description: GetSalonProfile returns salon location and map defaults.
+            operationId: SalonService_GetSalonProfile
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SalonProfile'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        patch:
+            tags:
+                - SalonService
+            description: UpdateSalonProfile updates salon location and map coordinates (admin only).
+            operationId: SalonService_UpdateSalonProfile
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SalonProfile'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SalonProfile'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/v1/salon/rota:
+        get:
+            tags:
+                - SalonService
+            description: ListSalonRotaEntries lists specialist leave and cover schedules (admin only).
+            operationId: SalonService_ListSalonRotaEntries
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListSalonRotaEntriesResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - SalonService
+            description: CreateSalonRotaEntry adds a leave or cover schedule (admin only).
+            operationId: SalonService_CreateSalonRotaEntry
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SalonRotaEntry'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SalonRotaEntry'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/v1/salon/services:
+        get:
+            tags:
+                - SalonService
+            description: ListSalonServices lists bookable services.
+            operationId: SalonService_ListSalonServices
+            parameters:
+                - name: workerName
+                  in: query
+                  description: When set, only services offered by this specialist (display name) are returned.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListSalonServicesResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - SalonService
+            description: CreateSalonService adds a bookable service (admin only).
+            operationId: SalonService_CreateSalonService
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SalonServiceItem'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SalonServiceItem'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/v1/salon/timeSlots:
+        get:
+            tags:
+                - SalonService
+            description: ListSalonTimeSlots returns available booking slots for a date.
+            operationId: SalonService_ListSalonTimeSlots
+            parameters:
+                - name: date
+                  in: query
+                  schema:
+                    type: string
+                - name: workerName
+                  in: query
+                  description: When set, slot availability reflects bookings for this specialist only.
+                  schema:
+                    type: string
+                - name: serviceName
+                  in: query
+                  description: Service display name; used to compute slot length (15-minute grid, overlap-aware).
+                  schema:
+                    type: string
+                - name: period
+                  in: query
+                  description: 'Booking period: morning, afternoon, or evening (each a 4-hour window). Required for customer booking.'
+                  schema:
+                    type: string
+                - name: adminRelaxed
+                  in: query
+                  description: 'Admin only: list every 15-minute start in the period (or full day if period empty), ignoring gap packing rules.'
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListSalonTimeSlotsResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/v1/salon/workers:
+        get:
+            tags:
+                - SalonService
+            description: ListSalonWorkers lists salon staff.
+            operationId: SalonService_ListSalonWorkers
+            parameters:
+                - name: date
+                  in: query
+                  description: When set, each worker includes bookable for that date (YYYY-MM-DD).
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListSalonWorkersResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - SalonService
+            description: CreateSalonWorker adds a salon specialist (admin only).
+            operationId: SalonService_CreateSalonWorker
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SalonWorker'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SalonWorker'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/v1/salon/{salon}/*:
+        delete:
+            tags:
+                - SalonService
+            description: CancelAppointment cancels an appointment (owner or admin).
+            operationId: SalonService_CancelAppointment
+            parameters:
+                - name: salon
+                  in: path
+                  description: The salon id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        patch:
+            tags:
+                - SalonService
+            description: UpdateAppointment updates an appointment (admin only).
+            operationId: SalonService_UpdateAppointment
+            parameters:
+                - name: salon
+                  in: path
+                  description: The salon id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/Appointment'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Appointment'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /api/v1/shares/{shareId}:
         get:
             tags:
@@ -2299,6 +2692,38 @@ paths:
                                 $ref: '#/components/schemas/Status'
 components:
     schemas:
+        Appointment:
+            type: object
+            properties:
+                name:
+                    type: string
+                serviceName:
+                    type: string
+                servicePrice:
+                    type: string
+                slot:
+                    type: string
+                date:
+                    type: string
+                status:
+                    type: string
+                createTime:
+                    type: string
+                    format: date-time
+                customerUsername:
+                    type: string
+                    description: Populated on ListAllAppointments for admin views.
+                customerEmail:
+                    type: string
+                workerName:
+                    type: string
+                customerDisplayName:
+                    type: string
+                customerPhone:
+                    type: string
+                durationMinutes:
+                    type: integer
+                    format: int32
         Attachment:
             required:
                 - filename
@@ -2967,6 +3392,13 @@ components:
                     items:
                         $ref: '#/components/schemas/UserStats'
                     description: The list of user statistics.
+        ListAppointmentsResponse:
+            type: object
+            properties:
+                appointments:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Appointment'
         ListAttachmentsResponse:
             type: object
             properties:
@@ -3088,6 +3520,41 @@ components:
                     type: integer
                     description: The total count of personal access tokens.
                     format: int32
+        ListSalonHolidaysResponse:
+            type: object
+            properties:
+                holidays:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SalonHoliday'
+        ListSalonRotaEntriesResponse:
+            type: object
+            properties:
+                entries:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SalonRotaEntry'
+        ListSalonServicesResponse:
+            type: object
+            properties:
+                services:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SalonServiceItem'
+        ListSalonTimeSlotsResponse:
+            type: object
+            properties:
+                slots:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/TimeSlot'
+        ListSalonWorkersResponse:
+            type: object
+            properties:
+                workers:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SalonWorker'
         ListShortcutsResponse:
             type: object
             properties:
@@ -3470,6 +3937,109 @@ components:
                     type: string
                     description: When the access token expires.
                     format: date-time
+        SalonHoliday:
+            required:
+                - date
+            type: object
+            properties:
+                name:
+                    type: string
+                date:
+                    type: string
+                    description: Closed date (YYYY-MM-DD).
+                label:
+                    type: string
+            description: SalonHoliday marks a salon-wide closed date (bank holiday, etc.).
+        SalonProfile:
+            type: object
+            properties:
+                locationName:
+                    type: string
+                mapLatitude:
+                    type: number
+                    format: double
+                mapLongitude:
+                    type: number
+                    format: double
+                destinationLatitude:
+                    type: number
+                    format: double
+                destinationLongitude:
+                    type: number
+                    format: double
+                closedWeekdays:
+                    type: array
+                    items:
+                        type: integer
+                        format: int32
+                    description: Weekly closed days (0=Sunday … 6=Saturday, same as JavaScript Date.getDay()).
+        SalonRotaEntry:
+            required:
+                - workerName
+                - absentStartDate
+                - absentEndDate
+            type: object
+            properties:
+                name:
+                    type: string
+                workerName:
+                    type: string
+                    description: Specialist who is away (display name).
+                lastBookableDate:
+                    type: string
+                    description: Last day this specialist accepts bookings (YYYY-MM-DD). Bookings are blocked after this date.
+                absentStartDate:
+                    type: string
+                    description: First and last day of absence (inclusive, YYYY-MM-DD).
+                absentEndDate:
+                    type: string
+                coverWorkerName:
+                    type: string
+                    description: Optional replacement specialist (display name).
+                coverStartDate:
+                    type: string
+                    description: First and last day the cover specialist accepts bookings (YYYY-MM-DD).
+                coverEndDate:
+                    type: string
+                note:
+                    type: string
+            description: SalonRotaEntry records planned absence and optional cover for a specialist.
+        SalonServiceItem:
+            required:
+                - displayName
+            type: object
+            properties:
+                name:
+                    type: string
+                displayName:
+                    type: string
+                price:
+                    type: string
+                imageUrl:
+                    type: string
+                durationMinutes:
+                    type: integer
+                    description: Service length in minutes (15, 30, 45, 60, 75, or 90).
+                    format: int32
+        SalonWorker:
+            required:
+                - displayName
+            type: object
+            properties:
+                name:
+                    type: string
+                displayName:
+                    type: string
+                imageUrl:
+                    type: string
+                bookable:
+                    type: boolean
+                    description: 'Populated when ListSalonWorkers is called with a date: false if the specialist cannot be booked that day.'
+                offeredServiceNames:
+                    type: array
+                    items:
+                        type: string
+                    description: Resource names of services this specialist offers (salon/services/{uid}).
         SetMemoAttachmentsRequest:
             required:
                 - name
@@ -3630,6 +4200,13 @@ components:
                     type: string
                     description: Optional. Recipient email address. If omitted, the current user's email address is used.
             description: Request message for TestInstanceEmailSetting method.
+        TimeSlot:
+            type: object
+            properties:
+                label:
+                    type: string
+                available:
+                    type: boolean
         TranscribeRequest:
             required:
                 - audio
@@ -3716,6 +4293,9 @@ components:
                     writeOnly: true
                     type: string
                     description: Input only. The password for the user.
+                phone:
+                    type: string
+                    description: Optional. Mobile phone number (required on public sign-up).
                 state:
                     enum:
                         - STATE_UNSPECIFIED
@@ -3952,5 +4532,6 @@ tags:
     - name: IdentityProviderService
     - name: InstanceService
     - name: MemoService
+    - name: SalonService
     - name: ShortcutService
     - name: UserService

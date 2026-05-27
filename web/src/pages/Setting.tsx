@@ -1,69 +1,21 @@
-import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import MobileHeader from "@/components/MobileHeader";
 import SectionMenuItem from "@/components/Settings/SectionMenuItem";
-import {
-  DEFAULT_SETTING_SECTION,
-  isSettingSectionKey,
-  SETTINGS_SECTIONS,
-  type SettingSectionDefinition,
-  type SettingSectionKey,
-} from "@/components/Settings/settingSections";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useInstance } from "@/contexts/InstanceContext";
-import useCurrentUser from "@/hooks/useCurrentUser";
 import useMediaQuery from "@/hooks/useMediaQuery";
-import { User_Role } from "@/types/proto/api/v1/user_service_pb";
+import { type SettingSectionDefinition, type SettingSectionKey, useSettingsPage } from "@/hooks/useSettingsPage";
+import SalonSetting from "@/pages/salon/SalonSetting";
+import { isSalonShellRoute } from "@/router/salon-routes";
 import { useTranslate } from "@/utils/i18n";
 
 const GITHUB_COMMIT_URL_PREFIX = "https://github.com/usememos/memos/commit/";
-
 const isCommitSha = (commit: string) => /^[0-9a-f]{7,40}$/i.test(commit);
 
-const Setting = () => {
+const MemosSetting = () => {
   const t = useTranslate();
   const sm = useMediaQuery("sm");
-  const location = useLocation();
-  const user = useCurrentUser();
-  const { profile, fetchSettings } = useInstance();
-  const [selectedSection, setSelectedSection] = useState<SettingSectionKey>(DEFAULT_SETTING_SECTION);
-  const isHost = user?.role === User_Role.ADMIN;
+  const { profile, isHost, sectionGroups, selectedSection, selectSection, ActiveSection } = useSettingsPage();
   const commitUrl = isCommitSha(profile.commit) ? `${GITHUB_COMMIT_URL_PREFIX}${profile.commit}` : "";
-
-  const sectionGroups = useMemo(() => {
-    const visibleSections = SETTINGS_SECTIONS.filter((section) => section.scope === "basic" || isHost);
-    return {
-      basic: visibleSections.filter((section) => section.scope === "basic"),
-      admin: visibleSections.filter((section) => section.scope === "admin"),
-      all: visibleSections,
-    };
-  }, [isHost]);
-
-  const visibleSectionKeys = useMemo(() => new Set(sectionGroups.all.map((section) => section.key)), [sectionGroups.all]);
-
-  useEffect(() => {
-    const hash = location.hash.slice(1);
-    const nextSection = isSettingSectionKey(hash) && visibleSectionKeys.has(hash) ? hash : DEFAULT_SETTING_SECTION;
-    setSelectedSection(nextSection);
-  }, [location.hash, visibleSectionKeys]);
-
-  useEffect(() => {
-    if (!isHost) {
-      return;
-    }
-    const preloadSettingKeys = new Set(sectionGroups.admin.flatMap((section) => section.preloadSettingKeys ?? []));
-    void fetchSettings([...preloadSettingKeys]);
-  }, [fetchSettings, isHost, sectionGroups.admin]);
-
-  const handleSectionSelectorItemClick = (section: SettingSectionKey) => {
-    window.location.hash = section;
-  };
-
-  const selectedSectionDefinition =
-    sectionGroups.all.find((section) => section.key === selectedSection) ??
-    SETTINGS_SECTIONS.find((section) => section.key === DEFAULT_SETTING_SECTION) ??
-    SETTINGS_SECTIONS[0];
-  const ActiveSection = selectedSectionDefinition.component;
 
   const renderSectionMenuItems = (sections: SettingSectionDefinition[]) =>
     sections.map((section) => (
@@ -72,7 +24,7 @@ const Setting = () => {
         text={t(section.labelKey)}
         icon={section.icon}
         isSelected={selectedSection === section.key}
-        onClick={() => handleSectionSelectorItemClick(section.key)}
+        onClick={() => selectSection(section.key)}
       />
     ));
 
@@ -110,11 +62,11 @@ const Setting = () => {
               )}
             </div>
           )}
-          <div className="w-full grow sm:pl-4 overflow-x-auto">
+          <div className="w-full min-w-0 grow sm:pl-4 overflow-x-auto">
             {!sm && (
               <div className="w-auto inline-block my-2">
-                <Select value={selectedSection} onValueChange={(value) => handleSectionSelectorItemClick(value as SettingSectionKey)}>
-                  <SelectTrigger className="w-[180px]">
+                <Select value={selectedSection} onValueChange={(value) => selectSection(value as SettingSectionKey)}>
+                  <SelectTrigger className="w-[min(100%,280px)]">
                     <SelectValue placeholder={t("setting.select-section")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -133,6 +85,14 @@ const Setting = () => {
       </div>
     </section>
   );
+};
+
+const Setting = () => {
+  const location = useLocation();
+  if (isSalonShellRoute(location.pathname)) {
+    return <SalonSetting />;
+  }
+  return <MemosSetting />;
 };
 
 export default Setting;

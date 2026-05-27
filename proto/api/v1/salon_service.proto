@@ -1,0 +1,415 @@
+syntax = "proto3";
+
+package memos.api.v1;
+
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "gen/api/v1";
+
+service SalonService {
+  // GetSalonProfile returns salon location and map defaults.
+  rpc GetSalonProfile(GetSalonProfileRequest) returns (SalonProfile) {
+    option (google.api.http) = {get: "/api/v1/salon/profile"};
+  }
+
+  // UpdateSalonProfile updates salon location and map coordinates (admin only).
+  rpc UpdateSalonProfile(UpdateSalonProfileRequest) returns (SalonProfile) {
+    option (google.api.http) = {
+      patch: "/api/v1/salon/profile"
+      body: "profile"
+    };
+  }
+
+  // ListSalonServices lists bookable services.
+  rpc ListSalonServices(ListSalonServicesRequest) returns (ListSalonServicesResponse) {
+    option (google.api.http) = {get: "/api/v1/salon/services"};
+  }
+
+  // CreateSalonService adds a bookable service (admin only).
+  rpc CreateSalonService(CreateSalonServiceRequest) returns (SalonServiceItem) {
+    option (google.api.http) = {
+      post: "/api/v1/salon/services"
+      body: "service"
+    };
+  }
+
+  // UpdateSalonService updates a bookable service (admin only).
+  rpc UpdateSalonService(UpdateSalonServiceRequest) returns (SalonServiceItem) {
+    option (google.api.http) = {
+      patch: "/api/v1/{service.name=salon/services/*}"
+      body: "service"
+    };
+  }
+
+  // DeleteSalonService archives a bookable service (admin only).
+  rpc DeleteSalonService(DeleteSalonServiceRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/api/v1/{name=salon/services/*}"};
+  }
+
+  // ListSalonWorkers lists salon staff.
+  rpc ListSalonWorkers(ListSalonWorkersRequest) returns (ListSalonWorkersResponse) {
+    option (google.api.http) = {get: "/api/v1/salon/workers"};
+  }
+
+  // CreateSalonWorker adds a salon specialist (admin only).
+  rpc CreateSalonWorker(CreateSalonWorkerRequest) returns (SalonWorker) {
+    option (google.api.http) = {
+      post: "/api/v1/salon/workers"
+      body: "worker"
+    };
+  }
+
+  // UpdateSalonWorker updates a salon specialist (admin only).
+  rpc UpdateSalonWorker(UpdateSalonWorkerRequest) returns (SalonWorker) {
+    option (google.api.http) = {
+      patch: "/api/v1/{worker.name=salon/workers/*}"
+      body: "worker"
+    };
+  }
+
+  // DeleteSalonWorker archives a salon specialist (admin only).
+  rpc DeleteSalonWorker(DeleteSalonWorkerRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/api/v1/{name=salon/workers/*}"};
+  }
+
+  // ListSalonRotaEntries lists specialist leave and cover schedules (admin only).
+  rpc ListSalonRotaEntries(ListSalonRotaEntriesRequest) returns (ListSalonRotaEntriesResponse) {
+    option (google.api.http) = {get: "/api/v1/salon/rota"};
+  }
+
+  // CreateSalonRotaEntry adds a leave or cover schedule (admin only).
+  rpc CreateSalonRotaEntry(CreateSalonRotaEntryRequest) returns (SalonRotaEntry) {
+    option (google.api.http) = {
+      post: "/api/v1/salon/rota"
+      body: "entry"
+    };
+  }
+
+  // UpdateSalonRotaEntry updates a leave or cover schedule (admin only).
+  rpc UpdateSalonRotaEntry(UpdateSalonRotaEntryRequest) returns (SalonRotaEntry) {
+    option (google.api.http) = {
+      patch: "/api/v1/{entry.name=salon/rota/*}"
+      body: "entry"
+    };
+  }
+
+  // DeleteSalonRotaEntry archives a rota entry (admin only).
+  rpc DeleteSalonRotaEntry(DeleteSalonRotaEntryRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/api/v1/{name=salon/rota/*}"};
+  }
+
+  // ListSalonHolidays lists bank holidays and other salon-wide closed dates.
+  rpc ListSalonHolidays(ListSalonHolidaysRequest) returns (ListSalonHolidaysResponse) {
+    option (google.api.http) = {get: "/api/v1/salon/holidays"};
+  }
+
+  // CreateSalonHoliday adds a bank holiday (admin only).
+  rpc CreateSalonHoliday(CreateSalonHolidayRequest) returns (SalonHoliday) {
+    option (google.api.http) = {
+      post: "/api/v1/salon/holidays"
+      body: "holiday"
+    };
+  }
+
+  // DeleteSalonHoliday archives a bank holiday (admin only).
+  rpc DeleteSalonHoliday(DeleteSalonHolidayRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/api/v1/{name=salon/holidays/*}"};
+  }
+
+  // ListSalonTimeSlots returns available booking slots for a date.
+  rpc ListSalonTimeSlots(ListSalonTimeSlotsRequest) returns (ListSalonTimeSlotsResponse) {
+    option (google.api.http) = {get: "/api/v1/salon/timeSlots"};
+  }
+
+  // CreateAppointment books an appointment for the current user.
+  rpc CreateAppointment(CreateAppointmentRequest) returns (Appointment) {
+    option (google.api.http) = {
+      post: "/api/v1/salon/appointments"
+      body: "appointment"
+    };
+  }
+
+  // ListAppointments lists appointments for the current user.
+  rpc ListAppointments(ListAppointmentsRequest) returns (ListAppointmentsResponse) {
+    option (google.api.http) = {get: "/api/v1/salon/appointments"};
+  }
+
+  // ListAllAppointments lists every appointment (admin only).
+  rpc ListAllAppointments(ListAllAppointmentsRequest) returns (ListAppointmentsResponse) {
+    option (google.api.http) = {get: "/api/v1/salon/appointments/all"};
+  }
+
+  // UpdateAppointment updates an appointment (admin only).
+  rpc UpdateAppointment(UpdateAppointmentRequest) returns (Appointment) {
+    option (google.api.http) = {
+      patch: "/api/v1/{appointment.name=salon/appointments/*}"
+      body: "appointment"
+    };
+  }
+
+  // CancelAppointment cancels an appointment (owner or admin).
+  rpc CancelAppointment(CancelAppointmentRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/api/v1/{name=salon/appointments/*}"};
+  }
+}
+
+message SalonProfile {
+  string location_name = 1;
+  double map_latitude = 2;
+  double map_longitude = 3;
+  double destination_latitude = 4;
+  double destination_longitude = 5;
+  // Weekly closed days (0=Sunday … 6=Saturday, same as JavaScript Date.getDay()).
+  repeated int32 closed_weekdays = 6;
+}
+
+message SalonServiceItem {
+  option (google.api.resource) = {
+    type: "memos.api.v1/SalonServiceItem"
+    pattern: "salon/services/{service}"
+    singular: "salonService"
+    plural: "salonServices"
+  };
+
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  string price = 3;
+  string image_url = 4;
+  // Service length in minutes (15, 30, 45, 60, 75, or 90).
+  int32 duration_minutes = 5;
+}
+
+message SalonWorker {
+  option (google.api.resource) = {
+    type: "memos.api.v1/SalonWorker"
+    pattern: "salon/workers/{worker}"
+    singular: "salonWorker"
+    plural: "salonWorkers"
+  };
+
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  string image_url = 3;
+  // Populated when ListSalonWorkers is called with a date: false if the specialist cannot be booked that day.
+  bool bookable = 4;
+  // Resource names of services this specialist offers (salon/services/{uid}).
+  repeated string offered_service_names = 5;
+}
+
+// SalonRotaEntry records planned absence and optional cover for a specialist.
+message SalonRotaEntry {
+  option (google.api.resource) = {
+    type: "memos.api.v1/SalonRotaEntry"
+    pattern: "salon/rota/{entry}"
+    singular: "salonRotaEntry"
+    plural: "salonRotaEntries"
+  };
+
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // Specialist who is away (display name).
+  string worker_name = 2 [(google.api.field_behavior) = REQUIRED];
+  // Last day this specialist accepts bookings (YYYY-MM-DD). Bookings are blocked after this date.
+  string last_bookable_date = 3;
+  // First and last day of absence (inclusive, YYYY-MM-DD).
+  string absent_start_date = 4 [(google.api.field_behavior) = REQUIRED];
+  string absent_end_date = 5 [(google.api.field_behavior) = REQUIRED];
+  // Optional replacement specialist (display name).
+  string cover_worker_name = 6;
+  // First and last day the cover specialist accepts bookings (YYYY-MM-DD).
+  string cover_start_date = 7;
+  string cover_end_date = 8;
+  string note = 9;
+}
+
+// SalonHoliday marks a salon-wide closed date (bank holiday, etc.).
+message SalonHoliday {
+  option (google.api.resource) = {
+    type: "memos.api.v1/SalonHoliday"
+    pattern: "salon/holidays/{holiday}"
+    singular: "salonHoliday"
+    plural: "salonHolidays"
+  };
+
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // Closed date (YYYY-MM-DD).
+  string date = 2 [(google.api.field_behavior) = REQUIRED];
+  string label = 3;
+}
+
+message Appointment {
+  option (google.api.resource) = {
+    type: "memos.api.v1/Appointment"
+    pattern: "salon/appointments/{appointment}"
+    singular: "appointment"
+    plural: "appointments"
+  };
+
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  string service_name = 2;
+  string service_price = 3;
+  string slot = 4;
+  string date = 5;
+  string status = 6;
+  google.protobuf.Timestamp create_time = 7;
+  // Populated on ListAllAppointments for admin views.
+  string customer_username = 8;
+  string customer_email = 9;
+  string worker_name = 10;
+  string customer_display_name = 11;
+  string customer_phone = 12;
+  int32 duration_minutes = 13;
+}
+
+message TimeSlot {
+  string label = 1;
+  bool available = 2;
+}
+
+message GetSalonProfileRequest {}
+
+message UpdateSalonProfileRequest {
+  SalonProfile profile = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message ListSalonServicesRequest {
+  // When set, only services offered by this specialist (display name) are returned.
+  string worker_name = 1 [(google.api.field_behavior) = OPTIONAL];
+}
+
+message ListSalonServicesResponse {
+  repeated SalonServiceItem services = 1;
+}
+
+message ListSalonWorkersRequest {
+  // When set, each worker includes bookable for that date (YYYY-MM-DD).
+  string date = 1 [(google.api.field_behavior) = OPTIONAL];
+}
+
+message ListSalonWorkersResponse {
+  repeated SalonWorker workers = 1;
+}
+
+message ListSalonRotaEntriesRequest {}
+
+message ListSalonRotaEntriesResponse {
+  repeated SalonRotaEntry entries = 1;
+}
+
+message CreateSalonRotaEntryRequest {
+  SalonRotaEntry entry = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message UpdateSalonRotaEntryRequest {
+  SalonRotaEntry entry = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api.v1/SalonRotaEntry"}
+  ];
+}
+
+message DeleteSalonRotaEntryRequest {
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api.v1/SalonRotaEntry"}
+  ];
+}
+
+message ListSalonHolidaysRequest {}
+
+message ListSalonHolidaysResponse {
+  repeated SalonHoliday holidays = 1;
+}
+
+message CreateSalonHolidayRequest {
+  SalonHoliday holiday = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message DeleteSalonHolidayRequest {
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api.v1/SalonHoliday"}
+  ];
+}
+
+message CreateSalonServiceRequest {
+  SalonServiceItem service = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message UpdateSalonServiceRequest {
+  SalonServiceItem service = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api.v1/SalonServiceItem"}
+  ];
+}
+
+message DeleteSalonServiceRequest {
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api.v1/SalonServiceItem"}
+  ];
+}
+
+message CreateSalonWorkerRequest {
+  SalonWorker worker = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message UpdateSalonWorkerRequest {
+  SalonWorker worker = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api.v1/SalonWorker"}
+  ];
+}
+
+message DeleteSalonWorkerRequest {
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api.v1/SalonWorker"}
+  ];
+}
+
+message ListSalonTimeSlotsRequest {
+  string date = 1 [(google.api.field_behavior) = OPTIONAL];
+  // When set, slot availability reflects bookings for this specialist only.
+  string worker_name = 2 [(google.api.field_behavior) = OPTIONAL];
+  // Service display name; used to compute slot length (15-minute grid, overlap-aware).
+  string service_name = 3 [(google.api.field_behavior) = OPTIONAL];
+  // Booking period: morning, afternoon, or evening (each a 4-hour window). Required for customer booking.
+  string period = 4 [(google.api.field_behavior) = OPTIONAL];
+  // Admin only: list every 15-minute start in the period (or full day if period empty), ignoring gap packing rules.
+  bool admin_relaxed = 5 [(google.api.field_behavior) = OPTIONAL];
+}
+
+message ListSalonTimeSlotsResponse {
+  repeated TimeSlot slots = 1;
+}
+
+message CreateAppointmentRequest {
+  Appointment appointment = 1 [(google.api.field_behavior) = REQUIRED];
+  // Admin only: book on behalf of this user (format: users/{username}).
+  string customer = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+message ListAppointmentsRequest {}
+
+message ListAllAppointmentsRequest {}
+
+message ListAppointmentsResponse {
+  repeated Appointment appointments = 1;
+}
+
+message UpdateAppointmentRequest {
+  Appointment appointment = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api.v1/Appointment"}
+  ];
+}
+
+message CancelAppointmentRequest {
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api.v1/Appointment"}
+  ];
+}

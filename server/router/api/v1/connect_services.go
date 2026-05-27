@@ -598,3 +598,189 @@ func (s *ConnectServiceHandler) DeleteIdentityProvider(ctx context.Context, req 
 	}
 	return connect.NewResponse(resp), nil
 }
+
+// SalonService
+
+func (s *ConnectServiceHandler) GetSalonProfile(ctx context.Context, req *connect.Request[v1pb.GetSalonProfileRequest]) (*connect.Response[v1pb.SalonProfile], error) {
+	resp, err := s.APIV1Service.GetSalonProfile(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) UpdateSalonProfile(ctx context.Context, req *connect.Request[v1pb.UpdateSalonProfileRequest]) (*connect.Response[v1pb.SalonProfile], error) {
+	resp, err := s.APIV1Service.UpdateSalonProfile(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListSalonServices(ctx context.Context, req *connect.Request[v1pb.ListSalonServicesRequest]) (*connect.Response[v1pb.ListSalonServicesResponse], error) {
+	resp, err := s.APIV1Service.ListSalonServices(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) CreateSalonService(ctx context.Context, req *connect.Request[v1pb.CreateSalonServiceRequest]) (*connect.Response[v1pb.SalonServiceItem], error) {
+	resp, err := s.APIV1Service.CreateSalonService(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) UpdateSalonService(ctx context.Context, req *connect.Request[v1pb.UpdateSalonServiceRequest]) (*connect.Response[v1pb.SalonServiceItem], error) {
+	resp, err := s.APIV1Service.UpdateSalonService(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) DeleteSalonService(ctx context.Context, req *connect.Request[v1pb.DeleteSalonServiceRequest]) (*connect.Response[emptypb.Empty], error) {
+	resp, err := s.APIV1Service.DeleteSalonService(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListSalonWorkers(ctx context.Context, req *connect.Request[v1pb.ListSalonWorkersRequest]) (*connect.Response[v1pb.ListSalonWorkersResponse], error) {
+	resp, err := s.APIV1Service.ListSalonWorkers(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) CreateSalonWorker(ctx context.Context, req *connect.Request[v1pb.CreateSalonWorkerRequest]) (*connect.Response[v1pb.SalonWorker], error) {
+	resp, err := s.APIV1Service.CreateSalonWorker(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) UpdateSalonWorker(ctx context.Context, req *connect.Request[v1pb.UpdateSalonWorkerRequest]) (*connect.Response[v1pb.SalonWorker], error) {
+	resp, err := s.APIV1Service.UpdateSalonWorker(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) DeleteSalonWorker(ctx context.Context, req *connect.Request[v1pb.DeleteSalonWorkerRequest]) (*connect.Response[emptypb.Empty], error) {
+	resp, err := s.APIV1Service.DeleteSalonWorker(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListSalonHolidays(ctx context.Context, req *connect.Request[v1pb.ListSalonHolidaysRequest]) (*connect.Response[v1pb.ListSalonHolidaysResponse], error) {
+	resp, err := s.APIV1Service.ListSalonHolidays(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) CreateSalonHoliday(ctx context.Context, req *connect.Request[v1pb.CreateSalonHolidayRequest]) (*connect.Response[v1pb.SalonHoliday], error) {
+	resp, err := s.APIV1Service.CreateSalonHoliday(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) DeleteSalonHoliday(ctx context.Context, req *connect.Request[v1pb.DeleteSalonHolidayRequest]) (*connect.Response[emptypb.Empty], error) {
+	resp, err := s.APIV1Service.DeleteSalonHoliday(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListSalonRotaEntries(ctx context.Context, req *connect.Request[v1pb.ListSalonRotaEntriesRequest]) (*connect.Response[v1pb.ListSalonRotaEntriesResponse], error) {
+	resp, err := s.APIV1Service.ListSalonRotaEntries(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) CreateSalonRotaEntry(ctx context.Context, req *connect.Request[v1pb.CreateSalonRotaEntryRequest]) (*connect.Response[v1pb.SalonRotaEntry], error) {
+	resp, err := s.APIV1Service.CreateSalonRotaEntry(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) UpdateSalonRotaEntry(ctx context.Context, req *connect.Request[v1pb.UpdateSalonRotaEntryRequest]) (*connect.Response[v1pb.SalonRotaEntry], error) {
+	resp, err := s.APIV1Service.UpdateSalonRotaEntry(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) DeleteSalonRotaEntry(ctx context.Context, req *connect.Request[v1pb.DeleteSalonRotaEntryRequest]) (*connect.Response[emptypb.Empty], error) {
+	resp, err := s.APIV1Service.DeleteSalonRotaEntry(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListSalonTimeSlots(ctx context.Context, req *connect.Request[v1pb.ListSalonTimeSlotsRequest]) (*connect.Response[v1pb.ListSalonTimeSlotsResponse], error) {
+	resp, err := s.APIV1Service.ListSalonTimeSlots(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) CreateAppointment(ctx context.Context, req *connect.Request[v1pb.CreateAppointmentRequest]) (*connect.Response[v1pb.Appointment], error) {
+	resp, err := s.APIV1Service.CreateAppointment(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListAppointments(ctx context.Context, req *connect.Request[v1pb.ListAppointmentsRequest]) (*connect.Response[v1pb.ListAppointmentsResponse], error) {
+	resp, err := s.APIV1Service.ListAppointments(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListAllAppointments(ctx context.Context, req *connect.Request[v1pb.ListAllAppointmentsRequest]) (*connect.Response[v1pb.ListAppointmentsResponse], error) {
+	resp, err := s.APIV1Service.ListAllAppointments(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) UpdateAppointment(ctx context.Context, req *connect.Request[v1pb.UpdateAppointmentRequest]) (*connect.Response[v1pb.Appointment], error) {
+	resp, err := s.APIV1Service.UpdateAppointment(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) CancelAppointment(ctx context.Context, req *connect.Request[v1pb.CancelAppointmentRequest]) (*connect.Response[emptypb.Empty], error) {
+	resp, err := s.APIV1Service.CancelAppointment(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}

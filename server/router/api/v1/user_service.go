@@ -37,6 +37,23 @@ func validatePassword(password string) error {
 	return nil
 }
 
+func validatePhone(phone string) error {
+	phone = strings.TrimSpace(phone)
+	if phone == "" {
+		return errors.New("mobile number is required")
+	}
+	digits := 0
+	for _, r := range phone {
+		if r >= '0' && r <= '9' {
+			digits++
+		}
+	}
+	if digits < 10 || digits > 15 {
+		return errors.New("enter a valid mobile number (10–15 digits)")
+	}
+	return nil
+}
+
 func (s *APIV1Service) ListUsers(ctx context.Context, request *v1pb.ListUsersRequest) (*v1pb.ListUsersResponse, error) {
 	currentUser, err := s.fetchCurrentUser(ctx)
 	if err != nil {
@@ -156,6 +173,15 @@ func (s *APIV1Service) CreateUser(ctx context.Context, request *v1pb.CreateUserR
 		return nil, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
 
+	email := strings.TrimSpace(request.User.Email)
+	if email != "" && !util.ValidateEmail(email) {
+		return nil, status.Errorf(codes.InvalidArgument, "invalid email address")
+	}
+	phone := strings.TrimSpace(request.User.Phone)
+	if err := validatePhone(phone); err != nil {
+		return nil, status.Errorf(codes.InvalidArgument, "%v", err)
+	}
+
 	roleToAssign := store.RoleUser
 	if currentUser != nil && currentUser.Role == store.RoleAdmin {
 		// Authenticated ADMIN user can create users with any role specified in request
@@ -178,7 +204,8 @@ func (s *APIV1Service) CreateUser(ctx context.Context, request *v1pb.CreateUserR
 				user, created, err := s.Store.CreateUserIfNoUsers(ctx, &store.User{
 					Username:     request.User.Username,
 					Role:         store.RoleAdmin,
-					Email:        request.User.Email,
+					Email:        email,
+					Phone:        phone,
 					Nickname:     request.User.DisplayName,
 					PasswordHash: string(passwordHash),
 				})
@@ -212,7 +239,8 @@ func (s *APIV1Service) CreateUser(ctx context.Context, request *v1pb.CreateUserR
 		// Perform validation checks without actually creating the user
 		return &v1pb.User{
 			Username:    request.User.Username,
-			Email:       request.User.Email,
+			Email:       email,
+			Phone:       phone,
 			DisplayName: request.User.DisplayName,
 			Role:        convertUserRoleFromStore(roleToAssign),
 		}, nil
@@ -226,7 +254,8 @@ func (s *APIV1Service) CreateUser(ctx context.Context, request *v1pb.CreateUserR
 	user, err := s.Store.CreateUser(ctx, &store.User{
 		Username:     request.User.Username,
 		Role:         roleToAssign,
-		Email:        request.User.Email,
+		Email:        email,
+		Phone:        phone,
 		Nickname:     request.User.DisplayName,
 		PasswordHash: string(passwordHash),
 	})
@@ -293,7 +322,17 @@ func (s *APIV1Service) UpdateUser(ctx context.Context, request *v1pb.UpdateUserR
 			}
 			update.Nickname = &request.User.DisplayName
 		case "email":
-			update.Email = &request.User.Email
+			emailValue := strings.TrimSpace(request.User.Email)
+			if emailValue != "" && !util.ValidateEmail(emailValue) {
+				return nil, status.Errorf(codes.InvalidArgument, "invalid email address")
+			}
+			update.Email = &emailValue
+		case "phone":
+			phoneValue := strings.TrimSpace(request.User.Phone)
+			if err := validatePhone(phoneValue); err != nil {
+				return nil, status.Errorf(codes.InvalidArgument, "%v", err)
+			}
+			update.Phone = &phoneValue
 		case "avatar_url":
 			// Validate avatar MIME type to prevent XSS during upload
 			if request.User.AvatarUrl != "" {
@@ -1225,6 +1264,7 @@ func convertUserFromStore(user *store.User, viewer *store.User) *v1pb.User {
 	}
 	if canViewerAccessUserEmail(viewer, user) {
 		userpb.Email = user.Email
+		userpb.Phone = user.Phone
 	}
 	// Use the avatar URL instead of raw base64 image data to reduce the response size.
 	if user.AvatarURL != "" {

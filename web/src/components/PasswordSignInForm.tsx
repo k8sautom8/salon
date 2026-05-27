@@ -3,6 +3,7 @@ import { LoaderIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "react-hot-toast";
 import { setAccessToken } from "@/auth-state";
+import { salonAuthInputClass, salonAuthLabelClass, salonAuthPrimaryButtonClass } from "@/components/salon/SalonAuthLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authServiceClient } from "@/connect";
@@ -11,14 +12,17 @@ import { useInstance } from "@/contexts/InstanceContext";
 import useLoading from "@/hooks/useLoading";
 import useNavigateTo from "@/hooks/useNavigateTo";
 import { handleError } from "@/lib/error";
+import { cn } from "@/lib/utils";
 import { ROUTES } from "@/router/routes";
 import { useTranslate } from "@/utils/i18n";
 
 interface PasswordSignInFormProps {
   redirectPath?: string;
+  variant?: "default" | "salon";
 }
 
-function PasswordSignInForm({ redirectPath }: PasswordSignInFormProps) {
+function PasswordSignInForm({ redirectPath, variant = "default" }: PasswordSignInFormProps) {
+  const salon = variant === "salon";
   const t = useTranslate();
   const navigateTo = useNavigateTo();
   const { profile } = useInstance();
@@ -74,12 +78,12 @@ function PasswordSignInForm({ redirectPath }: PasswordSignInFormProps) {
   };
 
   return (
-    <form className="w-full mt-2" onSubmit={handleFormSubmit}>
+    <form className={cn("w-full", salon ? "" : "mt-2")} onSubmit={handleFormSubmit}>
       <div className="flex flex-col justify-start items-start w-full gap-4">
         <div className="w-full flex flex-col justify-start items-start">
-          <span className="leading-8 text-muted-foreground">{t("common.username")}</span>
+          <span className={cn(salon ? salonAuthLabelClass : "leading-8 text-muted-foreground")}>{t("common.username")}</span>
           <Input
-            className="w-full bg-background h-10"
+            className={cn("w-full h-10", salon ? salonAuthInputClass : "bg-background")}
             type="text"
             readOnly={actionBtnLoadingState.isLoading}
             placeholder={t("common.username")}
@@ -92,9 +96,9 @@ function PasswordSignInForm({ redirectPath }: PasswordSignInFormProps) {
           />
         </div>
         <div className="w-full flex flex-col justify-start items-start">
-          <span className="leading-8 text-muted-foreground">{t("common.password")}</span>
+          <span className={cn(salon ? salonAuthLabelClass : "leading-8 text-muted-foreground")}>{t("common.password")}</span>
           <Input
-            className="w-full bg-background h-10"
+            className={cn("w-full h-10", salon ? salonAuthInputClass : "bg-background")}
             type="password"
             readOnly={actionBtnLoadingState.isLoading}
             placeholder={t("common.password")}
@@ -108,7 +112,12 @@ function PasswordSignInForm({ redirectPath }: PasswordSignInFormProps) {
         </div>
       </div>
       <div className="flex flex-row justify-end items-center w-full mt-6">
-        <Button type="submit" className="w-full h-10" disabled={actionBtnLoadingState.isLoading} onClick={handleSignInButtonClick}>
+        <Button
+          type="submit"
+          className={cn("w-full h-10", salon && salonAuthPrimaryButtonClass)}
+          disabled={actionBtnLoadingState.isLoading}
+          onClick={handleSignInButtonClick}
+        >
           {t("common.sign-in")}
           {actionBtnLoadingState.isLoading && <LoaderIcon className="w-5 h-auto ml-2 animate-spin opacity-60" />}
         </Button>

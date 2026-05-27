@@ -6,6 +6,7 @@ import { useInstance } from "@/contexts/InstanceContext";
 import { useMemoFilterContext } from "@/contexts/MemoFilterContext";
 import useMediaQuery from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
+import { isSalonShellRoute } from "@/router/salon-routes";
 import { useTranslate } from "@/utils/i18n";
 
 const MEMOS_DEPLOY_URL = "https://usememos.com/docs/deploy";
@@ -34,6 +35,7 @@ const RootLayout = () => {
   const { removeFilter } = useMemoFilterContext();
   const { pathname } = location;
   const prevPathname = usePrevious(pathname);
+  const salonShell = isSalonShellRoute(pathname);
 
   useEffect(() => {
     // When the route changes and there is no filter in the search params, remove all filters.
@@ -43,8 +45,10 @@ const RootLayout = () => {
   }, [prevPathname, pathname, searchParams, removeFilter]);
 
   return (
-    <div className="w-full min-h-full flex flex-row justify-center items-start sm:pl-16">
-      {sm && (
+    <div
+      className={cn("w-full min-h-full flex flex-row justify-center items-start", salonShell && "items-stretch", !salonShell && "sm:pl-16")}
+    >
+      {sm && !salonShell && (
         <div
           className={cn(
             "group flex flex-col justify-start items-start fixed top-0 left-0 select-none h-full bg-sidebar",
@@ -55,7 +59,7 @@ const RootLayout = () => {
           <Navigation className="py-4 md:pt-6" collapsed={true} />
         </div>
       )}
-      <main className="w-full h-auto grow shrink flex flex-col justify-start items-center">
+      <main className={cn("w-full h-auto grow shrink flex flex-col justify-start", salonShell ? "items-stretch min-w-0" : "items-center")}>
         {profile.demo && <DemoBanner />}
         <Outlet />
       </main>

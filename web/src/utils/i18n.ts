@@ -8,7 +8,7 @@ const LOCALE_STORAGE_KEY = "memos-locale";
 const getStoredLocale = (): Locale | null => {
   try {
     const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
-    return stored && locales.includes(stored) ? (stored as Locale) : null;
+    return stored && (locales as readonly string[]).includes(stored) ? (stored as Locale) : null;
   } catch {
     return null;
   }
@@ -68,7 +68,7 @@ export const useTranslate = (): TypedT => {
 
 export const isValidLocale = (locale: string | undefined | null): boolean => {
   if (!locale) return false;
-  return locales.includes(locale);
+  return (locales as readonly string[]).includes(locale);
 };
 
 // Gets the locale to use with proper priority:

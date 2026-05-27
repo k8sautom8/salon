@@ -28,13 +28,15 @@ const AdminSignIn = lazyWithReload(() => import("@/pages/AdminSignIn"));
 const About = lazyWithReload(() => import("@/pages/About"));
 const Archived = lazyWithReload(() => import("@/pages/Archived"));
 const AuthCallback = lazyWithReload(() => import("@/pages/AuthCallback"));
-const Explore = lazyWithReload(() => import("@/pages/Explore"));
 const Home = lazyWithReload(() => import("@/pages/Home"));
-const Inboxes = lazyWithReload(() => import("@/pages/Inboxes"));
+const SalonHome = lazyWithReload(() => import("@/pages/salon/SalonHome"));
+const SalonBook = lazyWithReload(() => import("@/pages/salon/SalonBook"));
+const SalonVisit = lazyWithReload(() => import("@/pages/salon/SalonVisit"));
+const SalonProfile = lazyWithReload(() => import("@/pages/salon/SalonProfile"));
+const SalonLayout = lazyWithReload(() => import("@/layouts/SalonLayout"));
 const MemoDetail = lazyWithReload(() => import("@/pages/MemoDetail"));
 const NotFound = lazyWithReload(() => import("@/pages/NotFound"));
 const PermissionDenied = lazyWithReload(() => import("@/pages/PermissionDenied"));
-const Attachments = lazyWithReload(() => import("@/pages/Attachments"));
 const Setting = lazyWithReload(() => import("@/pages/Setting"));
 const Shortcuts = lazyWithReload(() => import("@/pages/Shortcuts"));
 const SignIn = lazyWithReload(() => import("@/pages/SignIn"));
@@ -79,14 +81,31 @@ export const routeConfig: RouteObject[] = [
         element: <RootLayout />,
         children: [
           {
-            element: <MainLayout />,
+            element: <SalonLayout />,
             children: [
               {
                 element: <LandingRoute />,
-                children: [{ index: true, element: <Home /> }],
+                children: [{ index: true, element: <SalonHome /> }],
               },
+              { path: Routes.SALON_BOOK.slice(1), element: <SalonBook /> },
+              { path: Routes.SALON_VISIT.slice(1), element: <SalonVisit /> },
+              {
+                element: <RequireAuthRoute />,
+                children: [
+                  { path: Routes.SALON_PROFILE.slice(1), element: <SalonProfile /> },
+                  { path: Routes.SETTING.slice(1), element: <Setting /> },
+                ],
+              },
+            ],
+          },
+          { path: Routes.EXPLORE.slice(1), element: <Navigate to={Routes.HOME} replace /> },
+          { path: Routes.ATTACHMENTS.slice(1), element: <Navigate to={Routes.HOME} replace /> },
+          { path: Routes.INBOX.slice(1), element: <Navigate to={Routes.HOME} replace /> },
+          {
+            element: <MainLayout />,
+            children: [
+              { path: "notes", element: <Home /> },
               { path: Routes.ABOUT, element: <About /> },
-              { path: Routes.EXPLORE, element: <Explore /> },
               { path: "u/:username", element: <UserProfile /> },
               {
                 element: <RequireAuthRoute />,
@@ -99,14 +118,6 @@ export const routeConfig: RouteObject[] = [
           },
           { path: "memos/:uid", element: <MemoDetail /> },
           { path: "memos/shares/:token", element: <MemoDetail /> },
-          {
-            element: <RequireAuthRoute />,
-            children: [
-              { path: Routes.ATTACHMENTS, element: <Attachments /> },
-              { path: Routes.INBOX, element: <Inboxes /> },
-              { path: Routes.SETTING, element: <Setting /> },
-            ],
-          },
           { path: "403", element: <PermissionDenied /> },
           { path: "404", element: <NotFound /> },
           { path: "*", element: <NotFound /> },

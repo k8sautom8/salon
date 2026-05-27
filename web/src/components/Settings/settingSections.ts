@@ -1,14 +1,17 @@
 import {
   BarChart3Icon,
+  CalendarClockIcon,
+  CalendarDaysIcon,
   CogIcon,
   DatabaseIcon,
   HeartHandshakeIcon,
   KeyIcon,
-  LibraryIcon,
   type LucideIcon,
   MailIcon,
+  MapPinIcon,
+  ScissorsIcon,
   Settings2Icon,
-  TagsIcon,
+  UserCircle2Icon,
   UserIcon,
   UsersIcon,
   WebhookIcon,
@@ -17,14 +20,18 @@ import { type ComponentType } from "react";
 import AISection from "@/components/Settings/AISection";
 import InstanceSection from "@/components/Settings/InstanceSection";
 import MemberSection from "@/components/Settings/MemberSection";
-import MemoRelatedSettings from "@/components/Settings/MemoRelatedSettings";
 import MyAccountSection from "@/components/Settings/MyAccountSection";
 import NotificationSection from "@/components/Settings/NotificationSection";
 import PreferencesSection from "@/components/Settings/PreferencesSection";
 import ResourceStatsSection from "@/components/Settings/ResourceStatsSection";
+import SalonAppointmentsSection from "@/components/Settings/SalonAppointmentsSection";
+import SalonLocationSection from "@/components/Settings/SalonLocationSection";
+import SalonRotaSection from "@/components/Settings/SalonRotaSection";
+import SalonScheduleSection from "@/components/Settings/SalonScheduleSection";
+import SalonServicesSection from "@/components/Settings/SalonServicesSection";
+import SalonSpecialistsSection from "@/components/Settings/SalonSpecialistsSection";
 import SSOSection from "@/components/Settings/SSOSection";
 import StorageSection from "@/components/Settings/StorageSection";
-import TagsSection from "@/components/Settings/TagsSection";
 import WebhookSection from "@/components/Settings/WebhookSection";
 import { InstanceSetting_Key } from "@/types/proto/api/v1/instance_service_pb";
 
@@ -34,13 +41,17 @@ export type SettingSectionKey =
   | "webhook"
   | "member"
   | "system"
-  | "memo"
   | "storage"
   | "notification"
   | "sso"
-  | "tags"
   | "ai"
-  | "resource-stats";
+  | "resource-stats"
+  | "salon"
+  | "salon-appointments"
+  | "salon-services"
+  | "salon-specialists"
+  | "salon-schedule"
+  | "salon-rota";
 
 type SettingSectionScope = "basic" | "admin";
 
@@ -90,21 +101,6 @@ export const SETTINGS_SECTIONS: SettingSectionDefinition[] = [
     component: InstanceSection,
   },
   {
-    key: "memo",
-    scope: "admin",
-    labelKey: "setting.memo.label",
-    icon: LibraryIcon,
-    component: MemoRelatedSettings,
-  },
-  {
-    key: "tags",
-    scope: "admin",
-    labelKey: "setting.tags.label",
-    icon: TagsIcon,
-    component: TagsSection,
-    preloadSettingKeys: [InstanceSetting_Key.TAGS],
-  },
-  {
     key: "storage",
     scope: "admin",
     labelKey: "setting.storage.label",
@@ -119,6 +115,48 @@ export const SETTINGS_SECTIONS: SettingSectionDefinition[] = [
     icon: MailIcon,
     component: NotificationSection,
     preloadSettingKeys: [InstanceSetting_Key.NOTIFICATION],
+  },
+  {
+    key: "salon",
+    scope: "admin",
+    labelKey: "setting.salon.label",
+    icon: MapPinIcon,
+    component: SalonLocationSection,
+  },
+  {
+    key: "salon-services",
+    scope: "admin",
+    labelKey: "setting.salon-services.label",
+    icon: ScissorsIcon,
+    component: SalonServicesSection,
+  },
+  {
+    key: "salon-specialists",
+    scope: "admin",
+    labelKey: "setting.salon-specialists.label",
+    icon: UserCircle2Icon,
+    component: SalonSpecialistsSection,
+  },
+  {
+    key: "salon-schedule",
+    scope: "admin",
+    labelKey: "setting.salon-schedule.label",
+    icon: CalendarClockIcon,
+    component: SalonScheduleSection,
+  },
+  {
+    key: "salon-rota",
+    scope: "admin",
+    labelKey: "setting.salon-rota.label",
+    icon: CalendarDaysIcon,
+    component: SalonRotaSection,
+  },
+  {
+    key: "salon-appointments",
+    scope: "admin",
+    labelKey: "setting.salon-appointments.label",
+    icon: CalendarDaysIcon,
+    component: SalonAppointmentsSection,
   },
   {
     key: "sso",

@@ -23,14 +23,33 @@ interface Props {
 function CreateUserDialog({ open, onOpenChange, user: initialUser, onSuccess }: Props) {
   const t = useTranslate();
   const [user, setUser] = useState(
-    create(UserSchema, initialUser ? { name: initialUser.name, username: initialUser.username, role: initialUser.role } : {}),
+    create(
+      UserSchema,
+      initialUser
+        ? {
+            name: initialUser.name,
+            username: initialUser.username,
+            role: initialUser.role,
+            email: initialUser.email,
+            phone: initialUser.phone,
+          }
+        : {},
+    ),
   );
   const requestState = useLoading(false);
   const isCreating = !initialUser;
 
   useEffect(() => {
     if (initialUser) {
-      setUser(create(UserSchema, { name: initialUser.name, username: initialUser.username, role: initialUser.role }));
+      setUser(
+        create(UserSchema, {
+          name: initialUser.name,
+          username: initialUser.username,
+          role: initialUser.role,
+          email: initialUser.email,
+          phone: initialUser.phone,
+        }),
+      );
     } else {
       setUser(create(UserSchema, {}));
     }
@@ -44,18 +63,35 @@ function CreateUserDialog({ open, onOpenChange, user: initialUser, onSuccess }: 
   };
 
   const handleConfirm = async () => {
-    if (isCreating && (!user.username || !user.password)) {
-      toast.error("Username and password cannot be empty");
+    if (isCreating) {
+      if (!user.username || !user.password) {
+        toast.error(t("setting.member.validation-username-password"));
+        return;
+      }
+      if (!user.phone?.trim()) {
+        toast.error(t("auth.mobile-required"));
+        return;
+      }
+    } else if (!user.phone?.trim()) {
+      toast.error(t("auth.mobile-required"));
       return;
     }
 
     try {
       requestState.setLoading();
       if (isCreating) {
-        await userServiceClient.createUser({ user });
-        toast.success("Create user successfully");
+        await userServiceClient.createUser({
+          user: create(UserSchema, {
+            username: user.username,
+            password: user.password,
+            role: user.role,
+            email: user.email?.trim() ?? "",
+            phone: user.phone.trim(),
+          }),
+        });
+        toast.success(t("setting.member.create-success"));
       } else {
-        const updateMask = [];
+        const updateMask: string[] = [];
         if (user.username !== initialUser?.username) {
           updateMask.push("username");
         }
@@ -65,9 +101,20 @@ function CreateUserDialog({ open, onOpenChange, user: initialUser, onSuccess }: 
         if (user.role !== initialUser?.role) {
           updateMask.push("role");
         }
-        const userToUpdate = create(UserSchema, { ...user, name: initialUser?.name ?? user.name });
+        if (user.email !== initialUser?.email) {
+          updateMask.push("email");
+        }
+        if (user.phone !== initialUser?.phone) {
+          updateMask.push("phone");
+        }
+        const userToUpdate = create(UserSchema, {
+          ...user,
+          name: initialUser?.name ?? user.name,
+          email: user.email?.trim() ?? "",
+          phone: user.phone.trim(),
+        });
         await userServiceClient.updateUser({ user: userToUpdate, updateMask: create(FieldMaskSchema, { paths: updateMask }) });
-        toast.success("Update user successfully");
+        toast.success(t("setting.member.update-success"));
       }
       requestState.setFinish();
       onSuccess?.();
@@ -102,11 +149,35 @@ function CreateUserDialog({ open, onOpenChange, user: initialUser, onSuccess }: 
             />
           </div>
           <div className="grid gap-2">
+            <Label htmlFor="member-phone">{t("auth.mobile-number")}</Label>
+            <Input
+              id="member-phone"
+              type="tel"
+              placeholder={t("auth.mobile-number")}
+              inputMode="tel"
+              autoComplete="tel"
+              value={user.phone}
+              onChange={(e) => setPartialUser({ phone: e.target.value })}
+              required
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="member-email">{t("auth.email-optional")}</Label>
+            <Input
+              id="member-email"
+              type="email"
+              placeholder={t("common.email")}
+              autoComplete="email"
+              value={user.email}
+              onChange={(e) => setPartialUser({ email: e.target.value })}
+            />
+          </div>
+          <div className="grid gap-2">
             <Label htmlFor="password">{t("common.password")}</Label>
             <Input
               id="password"
               type="password"
-              placeholder={t("common.password")}
+              placeholder={isCreating ? t("common.password") : t("setting.member.password-optional-edit")}
               autoComplete="off"
               value={user.password}
               onChange={(e) =>

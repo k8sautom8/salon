@@ -225,6 +225,9 @@ message User {
   // Input only. The password for the user.
   string password = 8 [(google.api.field_behavior) = INPUT_ONLY];
 
+  // Optional. Mobile phone number (required on public sign-up).
+  string phone = 12 [(google.api.field_behavior) = OPTIONAL];
+
   // The state of the user.
   State state = 9 [(google.api.field_behavior) = REQUIRED];
 

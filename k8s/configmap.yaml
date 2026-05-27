@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: salon-config
+  namespace: salon
+  labels:
+    app: salon
+data:
+  APP_NAME: "salon"
+  APP_VERSION: "v1.0"
+  MEMOS_MODE: "prod"
+  MEMOS_PORT: "5230"

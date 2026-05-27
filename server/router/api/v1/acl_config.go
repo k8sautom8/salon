@@ -38,6 +38,13 @@ var PublicMethods = map[string]struct{}{
 
 	// Memo sharing - share-token endpoints require no authentication
 	"/memos.api.v1.MemoService/GetMemoByShare": {},
+
+	// Salon Service - catalog and profile are public; booking requires auth
+	"/memos.api.v1.SalonService/GetSalonProfile":    {},
+	"/memos.api.v1.SalonService/ListSalonServices":  {},
+	"/memos.api.v1.SalonService/ListSalonWorkers":   {},
+	"/memos.api.v1.SalonService/ListSalonTimeSlots": {},
+	"/memos.api.v1.SalonService/ListSalonHolidays":  {},
 }
 
 // IsPublicMethod checks if a procedure path is public (no authentication required).

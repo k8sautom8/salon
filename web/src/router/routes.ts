@@ -1,5 +1,8 @@
 export const ROUTES = {
   HOME: "/",
+  SALON_BOOK: "/book",
+  SALON_VISIT: "/visit",
+  SALON_PROFILE: "/profile",
   ABOUT: "/about",
   ATTACHMENTS: "/attachments",
   INBOX: "/inbox",

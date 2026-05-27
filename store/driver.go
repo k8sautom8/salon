@@ -81,4 +81,38 @@ type Driver interface {
 	CreateUserIdentity(ctx context.Context, create *UserIdentity) (*UserIdentity, error)
 	ListUserIdentities(ctx context.Context, find *FindUserIdentity) ([]*UserIdentity, error)
 	DeleteUserIdentities(ctx context.Context, delete *DeleteUserIdentity) error
+
+	// Salon booking related methods.
+	GetSalonProfile(ctx context.Context) (*SalonProfile, error)
+	UpdateSalonProfile(ctx context.Context, profile *SalonProfile) (*SalonProfile, error)
+	ListSalonCatalogServices(ctx context.Context) ([]*SalonCatalogService, error)
+	GetSalonCatalogService(ctx context.Context, find *FindSalonCatalogService) (*SalonCatalogService, error)
+	CreateSalonCatalogService(ctx context.Context, create *SalonCatalogService) (*SalonCatalogService, error)
+	UpdateSalonCatalogService(ctx context.Context, update *UpdateSalonCatalogService) error
+	DeleteSalonCatalogService(ctx context.Context, uid string) error
+	NextSalonCatalogServiceSortOrder(ctx context.Context) (int32, error)
+	ListSalonCatalogWorkers(ctx context.Context) ([]*SalonCatalogWorker, error)
+	GetSalonCatalogWorker(ctx context.Context, find *FindSalonCatalogWorker) (*SalonCatalogWorker, error)
+	CreateSalonCatalogWorker(ctx context.Context, create *SalonCatalogWorker) (*SalonCatalogWorker, error)
+	UpdateSalonCatalogWorker(ctx context.Context, update *UpdateSalonCatalogWorker) error
+	DeleteSalonCatalogWorker(ctx context.Context, uid string) error
+	NextSalonCatalogWorkerSortOrder(ctx context.Context) (int32, error)
+	ListSalonCatalogServicesForWorker(ctx context.Context, workerUID string) ([]*SalonCatalogService, error)
+	ListSalonWorkerServiceUIDs(ctx context.Context, workerUID string) ([]string, error)
+	SetSalonWorkerServices(ctx context.Context, workerUID string, serviceUIDs []string) error
+	DeleteSalonWorkerServicesByWorker(ctx context.Context, workerUID string) error
+	DeleteSalonWorkerServicesByService(ctx context.Context, serviceUID string) error
+	CreateSalonAppointment(ctx context.Context, create *SalonAppointment) (*SalonAppointment, error)
+	ListSalonAppointments(ctx context.Context, find *FindSalonAppointment) ([]*SalonAppointment, error)
+	GetSalonAppointment(ctx context.Context, find *FindSalonAppointment) (*SalonAppointment, error)
+	UpdateSalonAppointment(ctx context.Context, update *UpdateSalonAppointment) error
+	ListSalonRotaEntries(ctx context.Context, find *FindSalonRotaEntry) ([]*SalonRotaEntry, error)
+	GetSalonRotaEntry(ctx context.Context, find *FindSalonRotaEntry) (*SalonRotaEntry, error)
+	CreateSalonRotaEntry(ctx context.Context, create *SalonRotaEntry) (*SalonRotaEntry, error)
+	UpdateSalonRotaEntry(ctx context.Context, update *UpdateSalonRotaEntry) error
+	DeleteSalonRotaEntry(ctx context.Context, uid string) error
+	ListSalonHolidays(ctx context.Context) ([]*SalonHoliday, error)
+	GetSalonHoliday(ctx context.Context, find *FindSalonHoliday) (*SalonHoliday, error)
+	CreateSalonHoliday(ctx context.Context, create *SalonHoliday) (*SalonHoliday, error)
+	DeleteSalonHoliday(ctx context.Context, uid string) error
 }

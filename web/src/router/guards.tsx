@@ -4,28 +4,9 @@ import { AUTH_REDIRECT_PARAM, buildAuthRoute, getSafeRedirectPath } from "@/util
 import { ROUTES } from "./routes";
 
 /**
- * Index-route gate mounted at `/`. Authenticated visitors fall through to the
- * nested Home page; unauthenticated visitors are redirected to `/explore`,
- * preserving the original query string and hash so bookmarks like `/?filter=foo`
- * keep working.
+ * Index-route gate mounted at `/`. Salon home is public; memos explore is at `/explore`.
  */
 export const LandingRoute = () => {
-  const currentUser = useCurrentUser();
-  const location = useLocation();
-
-  if (!currentUser) {
-    return (
-      <Navigate
-        to={{
-          pathname: ROUTES.EXPLORE,
-          search: location.search,
-          hash: location.hash,
-        }}
-        replace
-      />
-    );
-  }
-
   return <Outlet />;
 };
 

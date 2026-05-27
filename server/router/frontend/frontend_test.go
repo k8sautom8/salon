@@ -50,7 +50,7 @@ func TestFrontendService_CacheHeaderRules(t *testing.T) {
 		},
 		{
 			name:         "stable root asset is revalidated after max age",
-			path:         "/logo.webp",
+			path:         "/logo.png",
 			cacheControl: frontendStaticAssetCacheControl,
 		},
 	}

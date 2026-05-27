@@ -92,7 +92,7 @@ const About = () => {
             <SettingGroup>
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-center gap-3">
-                  <img className="size-12 shrink-0 select-none rounded-md" src="/logo.webp" alt="" draggable={false} />
+                  <img className="size-12 shrink-0 select-none rounded-md object-contain" src="/logo.png" alt="" draggable={false} />
                   <div className="min-w-0">
                     <h1 className="text-2xl font-semibold tracking-tight text-foreground">Memos</h1>
                     <p className="mt-1 text-sm text-muted-foreground">Capture first. Keep it yours.</p>

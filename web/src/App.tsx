@@ -5,6 +5,7 @@ import { MemoFilterProvider } from "./contexts/MemoFilterContext";
 import useNavigateTo from "./hooks/useNavigateTo";
 import { useUserLocale } from "./hooks/useUserLocale";
 import { useUserTheme } from "./hooks/useUserTheme";
+import { SALON_LOGO_URL } from "./lib/brand";
 import { cleanupExpiredOAuthState } from "./utils/oauth";
 
 const App = () => {
@@ -53,7 +54,7 @@ const App = () => {
 
     document.title = instanceGeneralSetting.customProfile.title;
     const link = document.querySelector("link[rel~='icon']") as HTMLLinkElement;
-    link.href = instanceGeneralSetting.customProfile.logoUrl || "/logo.webp";
+    link.href = instanceGeneralSetting.customProfile.logoUrl || SALON_LOGO_URL;
   }, [instanceGeneralSetting.customProfile]);
 
   return (

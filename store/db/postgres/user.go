@@ -11,8 +11,8 @@ import (
 )
 
 func (d *DB) CreateUser(ctx context.Context, create *store.User) (*store.User, error) {
-	fields := []string{"username", "role", "email", "nickname", "password_hash", "avatar_url"}
-	args := []any{create.Username, create.Role, create.Email, create.Nickname, create.PasswordHash, create.AvatarURL}
+	fields := []string{"username", "role", "email", "phone", "nickname", "password_hash", "avatar_url"}
+	args := []any{create.Username, create.Role, create.Email, create.Phone, create.Nickname, create.PasswordHash, create.AvatarURL}
 	stmt := "INSERT INTO \"user\" (" + strings.Join(fields, ", ") + ") VALUES (" + placeholders(len(args)) + ") RETURNING id, description, created_ts, updated_ts, row_status"
 	if err := d.db.QueryRowContext(ctx, stmt, args...).Scan(
 		&create.ID,
@@ -41,6 +41,9 @@ func (d *DB) UpdateUser(ctx context.Context, update *store.UpdateUser) (*store.U
 	if v := update.Email; v != nil {
 		set, args = append(set, "email = "+placeholder(len(args)+1)), append(args, *v)
 	}
+	if v := update.Phone; v != nil {
+		set, args = append(set, "phone = "+placeholder(len(args)+1)), append(args, *v)
+	}
 	if v := update.Nickname; v != nil {
 		set, args = append(set, "nickname = "+placeholder(len(args)+1)), append(args, *v)
 	}
@@ -61,7 +64,7 @@ func (d *DB) UpdateUser(ctx context.Context, update *store.UpdateUser) (*store.U
 		UPDATE "user"
 		SET ` + strings.Join(set, ", ") + `
 		WHERE id = ` + placeholder(len(args)+1) + `
-		RETURNING id, username, role, email, nickname, password_hash, avatar_url, description, created_ts, updated_ts, row_status
+		RETURNING id, username, role, email, phone, nickname, password_hash, avatar_url, description, created_ts, updated_ts, row_status
 	`
 	args = append(args, update.ID)
 	user := &store.User{}
@@ -70,6 +73,7 @@ func (d *DB) UpdateUser(ctx context.Context, update *store.UpdateUser) (*store.U
 		&user.Username,
 		&user.Role,
 		&user.Email,
+		&user.Phone,
 		&user.Nickname,
 		&user.PasswordHash,
 		&user.AvatarURL,
@@ -145,6 +149,7 @@ func (d *DB) ListUsers(ctx context.Context, find *store.FindUser) ([]*store.User
 			username,
 			role,
 			email,
+			phone,
 			nickname,
 			password_hash,
 			avatar_url,
@@ -171,6 +176,7 @@ func (d *DB) ListUsers(ctx context.Context, find *store.FindUser) ([]*store.User
 			&user.Username,
 			&user.Role,
 			&user.Email,
+			&user.Phone,
 			&user.Nickname,
 			&user.PasswordHash,
 			&user.AvatarURL,

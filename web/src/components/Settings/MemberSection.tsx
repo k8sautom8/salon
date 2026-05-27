@@ -153,9 +153,10 @@ const MemberSection = () => {
                     {user.state === State.ARCHIVED ? t("setting.member.archived") : t("setting.member.active")}
                   </Badge>
                 </div>
-                {user.email ? (
+                {user.phone || user.email ? (
                   <div className="flex flex-wrap gap-2">
-                    <InfoChip label={t("common.email")} value={user.email} tooltip={user.email} />
+                    {user.phone ? <InfoChip label={t("common.mobile")} value={user.phone} tooltip={user.phone} /> : null}
+                    {user.email ? <InfoChip label={t("common.email")} value={user.email} tooltip={user.email} /> : null}
                   </div>
                 ) : null}
               </div>

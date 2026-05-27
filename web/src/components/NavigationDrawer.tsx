@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import SalonLogo from "@/components/salon/SalonLogo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useInstance } from "@/contexts/InstanceContext";
+import { SALON_BRAND_TITLE } from "@/lib/brand";
 import Navigation from "./Navigation";
-import UserAvatar from "./UserAvatar";
 
 const NavigationDrawer = () => {
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const { generalSetting } = useInstance();
-  const title = generalSetting.customProfile?.title || "Memos";
-  const avatarUrl = generalSetting.customProfile?.logoUrl || "/full-logo.webp";
+  const title = generalSetting.customProfile?.title || SALON_BRAND_TITLE;
 
   useEffect(() => {
     setOpen(false);
@@ -21,7 +21,7 @@ const NavigationDrawer = () => {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button variant="ghost" className="px-2">
-          <UserAvatar className="shrink-0 w-6 h-6 rounded-md" avatarUrl={avatarUrl} />
+          <SalonLogo imgClassName="size-8 rounded-md" />
           <span className="font-bold text-lg leading-10 text-ellipsis overflow-hidden text-foreground">{title}</span>
         </Button>
       </SheetTrigger>
