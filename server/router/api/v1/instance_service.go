@@ -55,7 +55,7 @@ func (s *APIV1Service) GetInstanceProfile(ctx context.Context, _ *v1pb.GetInstan
 	instanceProfile := &v1pb.InstanceProfile{
 		Version:     s.Profile.Version,
 		Demo:        s.Profile.Demo,
-		InstanceUrl: s.Profile.InstanceURL,
+		InstanceUrl: s.effectiveInstanceURL(ctx),
 		Admin:       admin, // nil when not initialized
 		Commit:      s.Profile.Commit,
 	}
@@ -210,6 +210,10 @@ func (s *APIV1Service) UpdateInstanceSetting(ctx context.Context, request *v1pb.
 	case storepb.InstanceSettingKey_AI:
 		if err := s.prepareInstanceAISettingForUpdate(ctx, updateSetting.GetAiSetting()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "invalid AI setting: %v", err)
+		}
+	case storepb.InstanceSettingKey_GENERAL:
+		if err := validateGeneralSettingInstanceURL(updateSetting.GetGeneralSetting()); err != nil {
+			return nil, err
 		}
 	default:
 		// No credential preservation needed for other setting types.
@@ -386,6 +390,7 @@ func convertInstanceGeneralSettingFromStore(setting *storepb.InstanceGeneralSett
 		WeekStartDayOffset:       setting.WeekStartDayOffset,
 		DisallowChangeUsername:   setting.DisallowChangeUsername,
 		DisallowChangeNickname:   setting.DisallowChangeNickname,
+		InstanceUrl:              setting.InstanceUrl,
 	}
 	if setting.CustomProfile != nil {
 		generalSetting.CustomProfile = &v1pb.InstanceSetting_GeneralSetting_CustomProfile{
@@ -409,6 +414,7 @@ func convertInstanceGeneralSettingToStore(setting *v1pb.InstanceSetting_GeneralS
 		WeekStartDayOffset:       setting.WeekStartDayOffset,
 		DisallowChangeUsername:   setting.DisallowChangeUsername,
 		DisallowChangeNickname:   setting.DisallowChangeNickname,
+		InstanceUrl:              normalizeInstanceURLString(setting.InstanceUrl),
 	}
 	if setting.CustomProfile != nil {
 		generalSetting.CustomProfile = &storepb.InstanceCustomProfile{

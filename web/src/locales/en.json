@@ -896,6 +896,8 @@
       "max-upload-size-hint": "Recommended value is 32 MiB.",
       "removed-completed-task-list-items": "Enable removal of completed task list items",
       "server-name": "Server Name",
+      "instance-url": "Public site URL",
+      "instance-url-description": "Used in notification emails and admin links (e.g. https://salon.ajlab.uk). Leave empty to use the server MEMOS_INSTANCE_URL value.",
       "title": "General"
     },
     "select-section": "Select section",
@@ -971,8 +973,24 @@
       "home": "Home",
       "visit": "Visit",
       "book": "Book",
+      "notifications": "Alerts",
       "profile": "Profile",
       "settings": "Settings"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "unread": "Unread",
+      "empty": "No notifications yet.",
+      "empty-unread": "You're all caught up.",
+      "email-hint": "Email alerts use Settings → Notification (SMTP / Gmail).",
+      "user-registered": "{{name}} registered as a new member.",
+      "appointment-booked": "{{customer}} booked {{service}} with {{worker}} on {{date}} at {{slot}}.",
+      "appointment-modified": "{{customer}} changed an appointment: {{service}} with {{worker}} on {{date}} at {{slot}}.",
+      "appointment-cancelled": "{{customer}} cancelled {{service}} with {{worker}} on {{date}} at {{slot}}.",
+      "unknown": "New salon activity.",
+      "view-appointments": "View appointments",
+      "mark-read": "Mark as read",
+      "deleted": "Notification removed"
     },
     "auth": {
       "back": "← Back to salon",

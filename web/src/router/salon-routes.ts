@@ -5,7 +5,12 @@ export function isSalonShellRoute(pathname: string): boolean {
   if (pathname === ROUTES.HOME) {
     return true;
   }
-  if (pathname === ROUTES.SALON_BOOK || pathname === ROUTES.SALON_VISIT || pathname === ROUTES.SALON_PROFILE) {
+  if (
+    pathname === ROUTES.SALON_BOOK ||
+    pathname === ROUTES.SALON_VISIT ||
+    pathname === ROUTES.SALON_PROFILE ||
+    pathname === ROUTES.SALON_NOTIFICATIONS
+  ) {
     return true;
   }
   if (pathname === ROUTES.SETTING) {

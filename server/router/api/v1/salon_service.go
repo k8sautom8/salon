@@ -374,6 +374,9 @@ func (s *APIV1Service) CreateAppointment(ctx context.Context, request *v1pb.Crea
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to create appointment: %v", err)
 	}
+	if !isAdminBooking {
+		s.notifySalonAdminsAppointmentBooked(ctx, currentUser, appointment)
+	}
 	return convertSalonAppointmentFromStoreWithCustomer(
 		appointment,
 		bookForUser.Username,
@@ -595,6 +598,9 @@ func (s *APIV1Service) CancelAppointment(ctx context.Context, request *v1pb.Canc
 		Status: &cancelled,
 	}); err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to cancel appointment: %v", err)
+	}
+	if user.Role != store.RoleAdmin && appointment.UserID == user.ID {
+		s.notifySalonAdminsAppointmentCancelled(ctx, user, appointment)
 	}
 	return &emptypb.Empty{}, nil
 }

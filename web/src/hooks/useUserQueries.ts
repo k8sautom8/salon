@@ -8,6 +8,8 @@ import {
   type ListAllUserStatsRequest,
   ListAllUserStatsRequestSchema,
   User,
+  UserNotification_Status,
+  UserNotification_Type,
   UserSetting,
   UserSetting_GeneralSetting,
   UserSetting_Key,
@@ -93,8 +95,25 @@ export function useNotifications() {
       return notifications;
     },
     enabled: !!currentUser?.name,
-    staleTime: 1000 * 30, // 30 seconds - notifications should update frequently
+    staleTime: 1000 * 5,
+    refetchInterval: 1000 * 60,
   });
+}
+
+const SALON_NOTIFICATION_TYPES = new Set([
+  UserNotification_Type.SALON_USER_REGISTERED,
+  UserNotification_Type.SALON_APPOINTMENT_BOOKED,
+  UserNotification_Type.SALON_APPOINTMENT_MODIFIED,
+  UserNotification_Type.SALON_APPOINTMENT_CANCELLED,
+]);
+
+/** Unread salon admin notifications (for bottom-nav badge). */
+export function useSalonUnreadNotificationCount(enabled = true) {
+  const { data: notifications = [] } = useNotifications();
+  if (!enabled) {
+    return 0;
+  }
+  return notifications.filter((n) => n.status === UserNotification_Status.UNREAD && SALON_NOTIFICATION_TYPES.has(n.type)).length;
 }
 
 export function useTagCounts(forCurrentUser = false) {

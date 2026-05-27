@@ -63,6 +63,9 @@ message InstanceGeneralSetting {
   bool disallow_change_username = 8;
   // disallow_change_nickname disallows changing nickname.
   bool disallow_change_nickname = 9;
+  // instance_url is the public URL of this salon (used in notification emails and links).
+  // When empty, the server falls back to the --instance-url / MEMOS_INSTANCE_URL startup value.
+  string instance_url = 10;
 }
 
 message InstanceCustomProfile {

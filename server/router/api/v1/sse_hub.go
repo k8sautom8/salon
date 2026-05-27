@@ -12,12 +12,13 @@ import (
 type SSEEventType string
 
 const (
-	SSEEventMemoCreated        SSEEventType = "memo.created"
-	SSEEventMemoUpdated        SSEEventType = "memo.updated"
-	SSEEventMemoDeleted        SSEEventType = "memo.deleted"
-	SSEEventMemoCommentCreated SSEEventType = "memo.comment.created"
-	SSEEventReactionUpserted   SSEEventType = "reaction.upserted"
-	SSEEventReactionDeleted    SSEEventType = "reaction.deleted"
+	SSEEventMemoCreated            SSEEventType = "memo.created"
+	SSEEventMemoUpdated            SSEEventType = "memo.updated"
+	SSEEventMemoDeleted            SSEEventType = "memo.deleted"
+	SSEEventMemoCommentCreated     SSEEventType = "memo.comment.created"
+	SSEEventReactionUpserted       SSEEventType = "reaction.upserted"
+	SSEEventReactionDeleted        SSEEventType = "reaction.deleted"
+	SSEEventNotificationCreated    SSEEventType = "notification.created"
 )
 
 // SSEEvent represents a change event sent to SSE clients.
@@ -31,6 +32,8 @@ type SSEEvent struct {
 	// Visibility and CreatorID are used only for server-side delivery filtering.
 	Visibility store.Visibility `json:"-"`
 	CreatorID  int32            `json:"-"`
+	// ReceiverID limits delivery to a single user (salon admin notifications).
+	ReceiverID int32 `json:"receiver_id,omitempty"`
 }
 
 // JSON returns the JSON representation of the event.
@@ -132,6 +135,9 @@ func (h *SSEHub) Broadcast(event *SSEEvent) {
 }
 
 func (c *SSEClient) canReceive(event *SSEEvent) bool {
+	if event.ReceiverID != 0 {
+		return c.userID == event.ReceiverID
+	}
 	switch event.Visibility {
 	case store.Private:
 		return c.userID == event.CreatorID || c.role == store.RoleAdmin

@@ -50,7 +50,7 @@ func (d *EmailDispatcher) DispatchInboxEmail(ctx context.Context, inbox *store.I
 	if emailSetting == nil || !emailSetting.Enabled {
 		return nil
 	}
-	if d.baseURL() == "" {
+	if d.baseURL(ctx) == "" {
 		slog.Warn("Skipping inbox email notification because instance URL is required",
 			slog.Int64("inbox_id", int64(inbox.ID)),
 			slog.Int64("receiver_id", int64(inbox.ReceiverID)))
@@ -78,7 +78,7 @@ func (d *EmailDispatcher) DispatchInboxEmail(ctx context.Context, inbox *store.I
 		return errors.Wrap(err, "failed to get notification memos")
 	}
 
-	message, err := d.buildInboxEmailMessage(inbox, receiver, sender, memosByID)
+	message, err := d.buildInboxEmailMessage(ctx, inbox, receiver, sender, memosByID)
 	if err != nil {
 		return err
 	}
@@ -117,8 +117,8 @@ func EmailConfigFromInstanceSetting(setting *storepb.InstanceNotificationSetting
 func NewTestEmailMessage(recipientEmail, replyTo string) *email.Message {
 	return &email.Message{
 		To:      []string{recipientEmail},
-		Subject: "[Memos] Test email",
-		Body:    "This is a test email from your Memos notification settings.",
+		Subject: "[Salon] Test email",
+		Body:    "This is a test email from your salon notification settings.",
 		ReplyTo: replyTo,
 	}
 }
@@ -133,19 +133,93 @@ func SendTestEmail(setting *storepb.InstanceNotificationSetting_EmailSetting, re
 	return email.Send(EmailConfigFromInstanceSetting(setting), NewTestEmailMessage(recipientEmail, setting.GetReplyTo()))
 }
 
-func (d *EmailDispatcher) buildInboxEmailMessage(inbox *store.Inbox, receiver *store.User, sender *store.User, memosByID map[int32]*store.Memo) (*email.Message, error) {
+func (d *EmailDispatcher) buildInboxEmailMessage(ctx context.Context, inbox *store.Inbox, receiver *store.User, sender *store.User, memosByID map[int32]*store.Memo) (*email.Message, error) {
 	senderName := displayNameForEmail(sender)
 	switch inbox.Message.Type {
 	case storepb.InboxMessage_MEMO_COMMENT:
-		return d.buildMemoCommentEmailMessage(inbox.Message, receiver, senderName, memosByID)
+		return d.buildMemoCommentEmailMessage(ctx, inbox.Message, receiver, senderName, memosByID)
 	case storepb.InboxMessage_MEMO_MENTION:
-		return d.buildMemoMentionEmailMessage(inbox.Message, receiver, senderName, memosByID)
+		return d.buildMemoMentionEmailMessage(ctx, inbox.Message, receiver, senderName, memosByID)
+	case storepb.InboxMessage_SALON_USER_REGISTERED:
+		return d.buildSalonUserRegisteredEmailMessage(ctx, inbox.Message, receiver, senderName)
+	case storepb.InboxMessage_SALON_APPOINTMENT_BOOKED:
+		return d.buildSalonAppointmentEmailMessage(ctx, inbox.Message, receiver, senderName, "booked")
+	case storepb.InboxMessage_SALON_APPOINTMENT_MODIFIED:
+		return d.buildSalonAppointmentEmailMessage(ctx, inbox.Message, receiver, senderName, "updated")
+	case storepb.InboxMessage_SALON_APPOINTMENT_CANCELLED:
+		return d.buildSalonAppointmentEmailMessage(ctx, inbox.Message, receiver, senderName, "cancelled")
 	default:
 		return nil, nil
 	}
 }
 
-func (d *EmailDispatcher) buildMemoCommentEmailMessage(message *storepb.InboxMessage, receiver *store.User, senderName string, memosByID map[int32]*store.Memo) (*email.Message, error) {
+func (d *EmailDispatcher) buildSalonUserRegisteredEmailMessage(ctx context.Context, message *storepb.InboxMessage, receiver *store.User, senderName string) (*email.Message, error) {
+	payload := message.GetSalonEvent()
+	if payload == nil {
+		return nil, nil
+	}
+	settingsURL := d.salonAdminSettingsURL(ctx)
+	body := []string{
+		fmt.Sprintf("Hi %s,", displayNameForEmail(receiver)),
+		"",
+		fmt.Sprintf("%s registered as a new member.", senderName),
+		"",
+		"Open appointments in Salon:",
+		settingsURL,
+	}
+	return &email.Message{
+		To:      []string{receiver.Email},
+		Subject: fmt.Sprintf("[Salon] New member: %s", senderName),
+		Body:    strings.Join(body, "\n"),
+	}, nil
+}
+
+func (d *EmailDispatcher) buildSalonAppointmentEmailMessage(ctx context.Context, message *storepb.InboxMessage, receiver *store.User, senderName, action string) (*email.Message, error) {
+	payload := message.GetSalonEvent()
+	if payload == nil {
+		return nil, nil
+	}
+	customer := strings.TrimSpace(payload.CustomerDisplayName)
+	if customer == "" {
+		customer = senderName
+	}
+	settingsURL := d.salonAdminSettingsURL(ctx)
+	body := []string{
+		fmt.Sprintf("Hi %s,", displayNameForEmail(receiver)),
+		"",
+		fmt.Sprintf("%s %s an appointment.", customer, action),
+		"",
+		fmt.Sprintf("Service: %s", payload.ServiceName),
+		fmt.Sprintf("Specialist: %s", payload.WorkerName),
+		fmt.Sprintf("Date: %s", payload.AppointmentDate),
+		fmt.Sprintf("Time: %s", payload.Slot),
+		"",
+		"Manage in Salon:",
+		settingsURL,
+	}
+	subjectVerb := "updated"
+	switch action {
+	case "booked":
+		subjectVerb = "booked"
+	case "cancelled":
+		subjectVerb = "cancelled"
+	}
+	return &email.Message{
+		To:      []string{receiver.Email},
+		Subject: fmt.Sprintf("[Salon] Appointment %s — %s", subjectVerb, customer),
+		Body:    strings.Join(body, "\n"),
+	}, nil
+}
+
+func (d *EmailDispatcher) salonAdminSettingsURL(ctx context.Context) string {
+	base := d.baseURL(ctx)
+	if base == "" {
+		return "/setting#salon-appointments"
+	}
+	return base + "/setting#salon-appointments"
+}
+
+func (d *EmailDispatcher) buildMemoCommentEmailMessage(ctx context.Context, message *storepb.InboxMessage, receiver *store.User, senderName string, memosByID map[int32]*store.Memo) (*email.Message, error) {
 	payload := message.GetMemoComment()
 	if payload == nil {
 		return nil, nil
@@ -155,7 +229,7 @@ func (d *EmailDispatcher) buildMemoCommentEmailMessage(message *storepb.InboxMes
 	if !canViewerAccessMemo(receiver, commentMemo) || !canViewerAccessMemo(receiver, relatedMemo) {
 		return nil, nil
 	}
-	url := d.memoCommentURL(relatedMemo, commentMemo)
+	url := d.memoCommentURL(ctx, relatedMemo, commentMemo)
 	if url == "" {
 		return nil, nil
 	}
@@ -178,7 +252,7 @@ func (d *EmailDispatcher) buildMemoCommentEmailMessage(message *storepb.InboxMes
 	}, nil
 }
 
-func (d *EmailDispatcher) buildMemoMentionEmailMessage(message *storepb.InboxMessage, receiver *store.User, senderName string, memosByID map[int32]*store.Memo) (*email.Message, error) {
+func (d *EmailDispatcher) buildMemoMentionEmailMessage(ctx context.Context, message *storepb.InboxMessage, receiver *store.User, senderName string, memosByID map[int32]*store.Memo) (*email.Message, error) {
 	payload := message.GetMemoMention()
 	if payload == nil {
 		return nil, nil
@@ -187,7 +261,7 @@ func (d *EmailDispatcher) buildMemoMentionEmailMessage(message *storepb.InboxMes
 	if !canViewerAccessMemo(receiver, memo) {
 		return nil, nil
 	}
-	url := d.memoURL(memo)
+	url := d.memoURL(ctx, memo)
 	if url == "" {
 		return nil, nil
 	}
@@ -280,23 +354,31 @@ func displayNameForEmail(user *store.User) string {
 	return "there"
 }
 
-func (d *EmailDispatcher) baseURL() string {
-	if d.profile == nil || strings.TrimSpace(d.profile.InstanceURL) == "" {
-		return ""
+func (d *EmailDispatcher) baseURL(ctx context.Context) string {
+	if d.store != nil {
+		general, err := d.store.GetInstanceGeneralSetting(ctx)
+		if err == nil && general != nil {
+			if u := strings.TrimRight(strings.TrimSpace(general.GetInstanceUrl()), "/"); u != "" {
+				return u
+			}
+		}
 	}
-	return strings.TrimRight(strings.TrimSpace(d.profile.InstanceURL), "/")
+	if d.profile != nil && strings.TrimSpace(d.profile.InstanceURL) != "" {
+		return strings.TrimRight(strings.TrimSpace(d.profile.InstanceURL), "/")
+	}
+	return ""
 }
 
-func (d *EmailDispatcher) memoURL(memo *store.Memo) string {
-	baseURL := d.baseURL()
+func (d *EmailDispatcher) memoURL(ctx context.Context, memo *store.Memo) string {
+	baseURL := d.baseURL(ctx)
 	if memo == nil || memo.UID == "" || baseURL == "" {
 		return ""
 	}
 	return fmt.Sprintf("%s/memos/%s", baseURL, memo.UID)
 }
 
-func (d *EmailDispatcher) memoCommentURL(relatedMemo *store.Memo, commentMemo *store.Memo) string {
-	baseURL := d.baseURL()
+func (d *EmailDispatcher) memoCommentURL(ctx context.Context, relatedMemo *store.Memo, commentMemo *store.Memo) string {
+	baseURL := d.baseURL(ctx)
 	if relatedMemo == nil || relatedMemo.UID == "" || commentMemo == nil || commentMemo.UID == "" || baseURL == "" {
 		return ""
 	}

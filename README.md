@@ -10,8 +10,8 @@ The default branding in this repository is **Glowup Unisex Salon**; location nam
 
 | Area | Description |
 |------|-------------|
-| **Home** | Salon location, specialists, and services at a glance |
-| **Book** | Choose date → specialist → service → **morning / afternoon / evening** window → available time slot |
+| **Home** | Specialists and services (responsive grid on desktop, swipe on mobile) |
+| **Book** | Date → specialist → service → **morning / afternoon / evening** → time slot |
 | **Visit** | Map and directions to the salon |
 | **Profile** | Sign-in, language, and the member’s own appointments |
 
@@ -22,27 +22,23 @@ Booking rules (IST):
 - Slots respect **service duration** (15–90 minutes) and **overlap** with existing bookings for the same specialist
 - Day split into three **4-hour periods**: Morning (10:00–14:00), Afternoon (14:00–18:00), Evening (18:00–22:00)
 
-### Admin (Settings)
+### Admin app
 
-| Section | Description |
-|---------|-------------|
-| **Location** | Display name, address, map coordinates |
-| **Services** | Name, price, image, duration (15 / 30 / 45 / 60 / 75 / 90 min) |
-| **Specialists** | Staff profiles, services offered, images |
-| **Schedule** | Weekly closed days (e.g. Monday off) |
-| **Holidays** | Salon-wide closed dates |
-| **Rota** | Specialist leave and cover assignments |
-| **Appointments** | Day view, book for any member, reschedule, cancel |
+| Area | Description |
+|------|-------------|
+| **Alerts** (bottom nav) | Live notifications when members register or book / cancel appointments |
+| **Settings → Salon** | Location, services, specialists, schedule, holidays, rota, appointments |
+| **Settings → System** | Public site URL, sign-up rules, branding |
+| **Settings → Notification** | SMTP / Gmail for email alerts to admins |
 
-Admins can book **any free 15-minute start** for the day (not limited to period packing rules) and are not subject to the 15-minute-ahead customer rule when booking on behalf of a member.
+Admin appointment booking can use **any free 15-minute start** for the full day and is not limited by the customer 15-minute-ahead rule when booking on behalf of a member.
 
-### Platform
+### Admin notifications
 
-- **Auth** — Local accounts and OAuth / SSO providers
-- **Members** — User roles (admin vs member)
-- **API** — Connect RPC + REST (gRPC-Gateway), OpenAPI from Protocol Buffers
-- **Database** — SQLite (default), MySQL, or PostgreSQL
-- **i18n** — English, Hindi, Marathi (and extensible locale files)
+When a **member** (not an admin) registers, books, or cancels an appointment:
+
+- Every **admin** gets an in-app notification (badge on **Alerts** updates in real time via SSE—no page refresh).
+- If **Notification → Email** is enabled and the admin has an email on their account, they also receive an email with a link to **Settings → Appointments**.
 
 ## Tech stack
 
@@ -52,6 +48,7 @@ Admins can book **any free 15-minute start** for the day (not limited to period 
 | Frontend | React 18, TypeScript, Vite 7, TanStack Query, Tailwind CSS v4 |
 | API contract | Protocol Buffers (`buf generate`) |
 | Data | SQL migrations for SQLite, MySQL, PostgreSQL |
+| Real-time | Server-Sent Events (`/api/v1/sse`) for notification and memo updates |
 
 ## Quick start (development)
 
@@ -69,6 +66,12 @@ go run ./cmd/memos --port 8081
 
 Data is stored under `./.salon-data` by default (SQLite). Use `--data` to point elsewhere.
 
+Optional startup URL (used when not set in admin settings):
+
+```bash
+go run ./cmd/memos --port 8081 --instance-url https://salon.example.com
+```
+
 ### 2. Start the web dev server
 
 ```bash
@@ -79,9 +82,12 @@ pnpm dev
 
 Open **http://localhost:3001**. The dev server proxies API requests to port **8081**.
 
-### 3. First login
+### 3. First-time setup
 
-Create the first user through the auth flow, then promote them to admin in the database or through your deployment process. Use **Settings** to configure location, services, specialists, and schedule before taking live bookings.
+1. Open the app and **sign up** — the first account becomes **admin**.
+2. Go to **Settings → System → Basic** and set **Public site URL** (your HTTPS address, e.g. `https://salon.ajlab.uk`).
+3. Configure **Settings → Salon** (location, services, specialists, schedule).
+4. Optional: **Settings → Notification** — enable SMTP for email alerts (Gmail App Password works with port 587 + STARTTLS).
 
 ## Production build
 
@@ -91,7 +97,7 @@ cd web && pnpm install && pnpm release
 
 # Single binary (from repo root)
 go build -o salon-server ./cmd/memos
-./salon-server --port 5230
+./salon-server --port 5230 --instance-url https://salon.ajlab.uk
 ```
 
 Or use the multi-stage **Docker** image:
@@ -99,39 +105,64 @@ Or use the multi-stage **Docker** image:
 ```bash
 cd web && pnpm install && pnpm release
 docker build -f scripts/Dockerfile -t salon:latest .
-docker run -d --name salon -p 5230:5230 -v salon-data:/var/opt/memos salon:latest
+docker run -d --name salon \
+  -p 5230:5230 \
+  -e MEMOS_INSTANCE_URL=https://salon.ajlab.uk \
+  -v salon-data:/var/opt/memos \
+  salon:latest
 ```
 
-Open **http://localhost:5230**.
+Open your public URL (e.g. **https://salon.ajlab.uk**).
 
 ## Configuration
+
+### Server flags and environment
 
 | Flag / env | Purpose |
 |------------|---------|
 | `--port` | HTTP listen port (default `5230`) |
 | `--data` | Data directory (database, uploads) |
-| `--mode` | `dev` or `prod` |
+| `--instance-url` / `MEMOS_INSTANCE_URL` | Public site URL (fallback if not set in admin UI) |
+| `--driver` / `MEMOS_DRIVER` | Database driver: `sqlite`, `mysql`, `postgres` |
+| `--dsn` / `MEMOS_DSN` | Database connection string |
 
-Database driver and DSN are configured via instance settings (admin **Storage** / system settings) or environment variables supported by the server profile loader.
+### Public site URL (required for email links)
+
+Used in notification emails and deep links (e.g. `https://yoursite/setting#salon-appointments`).
+
+**Preferred:** **Settings → System → Basic → Public site URL** (saved in the database, no redeploy).
+
+**Alternative:** set at server start:
+
+```bash
+MEMOS_INSTANCE_URL=https://salon.ajlab.uk
+```
+
+If both are set, the **admin UI value wins**.
+
+### Email notifications
+
+**Settings → Notification** — configure SMTP (host, port, credentials, from address). Use **Send test email** to verify. Each admin user needs an **email** on their account (Settings → My account or Members) to receive alerts.
 
 ## Project layout
 
 ```
 cmd/memos/              # Server CLI entrypoint
 server/
-  router/api/v1/       # Salon + auth + user APIs
+  router/api/v1/       # Salon, auth, user, notification APIs
   router/frontend/     # SPA static hosting
+  notification/        # Inbox email dispatch (salon + memo events)
 store/
   migration/           # SQL schema (sqlite, mysql, postgres)
   db/                  # Database drivers
 proto/api/v1/          # SalonService and related protos
 web/src/
-  pages/salon/         # Home, Book, Visit, Profile
-  components/Settings/ # Admin salon sections
-  hooks/               # React Query (useSalonQueries, etc.)
+  pages/salon/         # Home, Book, Visit, Profile, Notifications (admin)
+  components/Settings/ # Admin salon + system + notification sections
+  hooks/               # React Query (useSalonQueries, useUserQueries, etc.)
 ```
 
-Salon-specific API surface lives under `/api/v1/salon/*` (profile, services, workers, rota, holidays, appointments, time slots).
+Salon APIs live under `/api/v1/salon/*` (profile, services, workers, rota, holidays, appointments, time slots).
 
 ## Common commands
 

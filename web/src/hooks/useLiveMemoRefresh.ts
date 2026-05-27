@@ -19,6 +19,7 @@ const SSE_EVENT_TYPES = {
   memoCommentCreated: "memo.comment.created",
   reactionUpserted: "reaction.upserted",
   reactionDeleted: "reaction.deleted",
+  notificationCreated: "notification.created",
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -124,6 +125,7 @@ export function useLiveMemoRefresh() {
           // dropped events while the client was disconnected or backpressured.
           queryClient.invalidateQueries({ queryKey: memoKeys.all, refetchType: "active" });
           queryClient.invalidateQueries({ queryKey: userKeys.stats(), refetchType: "active" });
+          queryClient.invalidateQueries({ queryKey: userKeys.notifications(), refetchType: "active" });
         }
         hasConnectedOnceRef.current = true;
 
@@ -214,6 +216,7 @@ interface SSEChangeEvent {
   type: (typeof SSE_EVENT_TYPES)[keyof typeof SSE_EVENT_TYPES];
   name: string;
   parent?: string;
+  receiver_id?: number;
 }
 
 function handleSSEEvent(event: SSEChangeEvent, queryClient: ReturnType<typeof useQueryClient>) {
@@ -249,6 +252,10 @@ function handleSSEEvent(event: SSEChangeEvent, queryClient: ReturnType<typeof us
       if (event.parent) {
         queryClient.invalidateQueries({ queryKey: memoKeys.comments(event.parent) });
       }
+      break;
+
+    case SSE_EVENT_TYPES.notificationCreated:
+      queryClient.invalidateQueries({ queryKey: userKeys.notifications(), refetchType: "active" });
       break;
   }
 }

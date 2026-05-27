@@ -3230,6 +3230,11 @@ components:
                 disallowChangeNickname:
                     type: boolean
                     description: disallow_change_nickname disallows changing nickname.
+                instanceUrl:
+                    type: string
+                    description: |-
+                        instance_url is the public URL of this salon (notification emails, deep links).
+                         When empty, the server uses the --instance-url / MEMOS_INSTANCE_URL startup value.
             description: General instance settings configuration.
         InstanceSetting_MemoRelatedSetting:
             type: object
@@ -4353,6 +4358,10 @@ components:
                         - TYPE_UNSPECIFIED
                         - MEMO_COMMENT
                         - MEMO_MENTION
+                        - SALON_USER_REGISTERED
+                        - SALON_APPOINTMENT_BOOKED
+                        - SALON_APPOINTMENT_MODIFIED
+                        - SALON_APPOINTMENT_CANCELLED
                     type: string
                     description: The type of the notification.
                     format: enum
@@ -4364,6 +4373,10 @@ components:
                     readOnly: true
                     allOf:
                         - $ref: '#/components/schemas/UserNotification_MemoMentionPayload'
+                salonEvent:
+                    readOnly: true
+                    allOf:
+                        - $ref: '#/components/schemas/UserNotification_SalonEventPayload'
         UserNotification_MemoCommentPayload:
             type: object
             properties:
@@ -4402,6 +4415,24 @@ components:
                 relatedMemoSnippet:
                     type: string
                     description: Preview text of the related parent memo.
+        UserNotification_SalonEventPayload:
+            type: object
+            properties:
+                appointmentUid:
+                    type: string
+                appointmentDate:
+                    type: string
+                slot:
+                    type: string
+                serviceName:
+                    type: string
+                workerName:
+                    type: string
+                customerDisplayName:
+                    type: string
+                settingsUrl:
+                    type: string
+            description: Salon admin notification details.
         UserSetting:
             type: object
             properties:

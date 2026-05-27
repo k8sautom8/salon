@@ -29,6 +29,14 @@ const (
 	InboxMessage_MEMO_COMMENT InboxMessage_Type = 1
 	// Memo mention notification.
 	InboxMessage_MEMO_MENTION InboxMessage_Type = 2
+	// A new member registered.
+	InboxMessage_SALON_USER_REGISTERED InboxMessage_Type = 3
+	// A customer booked an appointment.
+	InboxMessage_SALON_APPOINTMENT_BOOKED InboxMessage_Type = 4
+	// A customer changed an appointment (reschedule).
+	InboxMessage_SALON_APPOINTMENT_MODIFIED InboxMessage_Type = 5
+	// A customer cancelled an appointment.
+	InboxMessage_SALON_APPOINTMENT_CANCELLED InboxMessage_Type = 6
 )
 
 // Enum value maps for InboxMessage_Type.
@@ -37,11 +45,19 @@ var (
 		0: "TYPE_UNSPECIFIED",
 		1: "MEMO_COMMENT",
 		2: "MEMO_MENTION",
+		3: "SALON_USER_REGISTERED",
+		4: "SALON_APPOINTMENT_BOOKED",
+		5: "SALON_APPOINTMENT_MODIFIED",
+		6: "SALON_APPOINTMENT_CANCELLED",
 	}
 	InboxMessage_Type_value = map[string]int32{
-		"TYPE_UNSPECIFIED": 0,
-		"MEMO_COMMENT":     1,
-		"MEMO_MENTION":     2,
+		"TYPE_UNSPECIFIED":            0,
+		"MEMO_COMMENT":                1,
+		"MEMO_MENTION":                2,
+		"SALON_USER_REGISTERED":       3,
+		"SALON_APPOINTMENT_BOOKED":    4,
+		"SALON_APPOINTMENT_MODIFIED":  5,
+		"SALON_APPOINTMENT_CANCELLED": 6,
 	}
 )
 
@@ -80,6 +96,7 @@ type InboxMessage struct {
 	//
 	//	*InboxMessage_MemoComment
 	//	*InboxMessage_MemoMention
+	//	*InboxMessage_SalonEvent
 	Payload       isInboxMessage_Payload `protobuf_oneof:"payload"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -147,6 +164,15 @@ func (x *InboxMessage) GetMemoMention() *InboxMessage_MemoMentionPayload {
 	return nil
 }
 
+func (x *InboxMessage) GetSalonEvent() *InboxMessage_SalonEventPayload {
+	if x != nil {
+		if x, ok := x.Payload.(*InboxMessage_SalonEvent); ok {
+			return x.SalonEvent
+		}
+	}
+	return nil
+}
+
 type isInboxMessage_Payload interface {
 	isInboxMessage_Payload()
 }
@@ -159,9 +185,15 @@ type InboxMessage_MemoMention struct {
 	MemoMention *InboxMessage_MemoMentionPayload `protobuf:"bytes,3,opt,name=memo_mention,json=memoMention,proto3,oneof"`
 }
 
+type InboxMessage_SalonEvent struct {
+	SalonEvent *InboxMessage_SalonEventPayload `protobuf:"bytes,4,opt,name=salon_event,json=salonEvent,proto3,oneof"`
+}
+
 func (*InboxMessage_MemoComment) isInboxMessage_Payload() {}
 
 func (*InboxMessage_MemoMention) isInboxMessage_Payload() {}
+
+func (*InboxMessage_SalonEvent) isInboxMessage_Payload() {}
 
 type InboxMessage_MemoCommentPayload struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -267,25 +299,124 @@ func (x *InboxMessage_MemoMentionPayload) GetRelatedMemoId() int32 {
 	return 0
 }
 
+// Salon admin notification payload (appointment or registration events).
+type InboxMessage_SalonEventPayload struct {
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	AppointmentUid      string                 `protobuf:"bytes,1,opt,name=appointment_uid,json=appointmentUid,proto3" json:"appointment_uid,omitempty"`
+	AppointmentDate     string                 `protobuf:"bytes,2,opt,name=appointment_date,json=appointmentDate,proto3" json:"appointment_date,omitempty"`
+	Slot                string                 `protobuf:"bytes,3,opt,name=slot,proto3" json:"slot,omitempty"`
+	ServiceName         string                 `protobuf:"bytes,4,opt,name=service_name,json=serviceName,proto3" json:"service_name,omitempty"`
+	WorkerName          string                 `protobuf:"bytes,5,opt,name=worker_name,json=workerName,proto3" json:"worker_name,omitempty"`
+	CustomerDisplayName string                 `protobuf:"bytes,6,opt,name=customer_display_name,json=customerDisplayName,proto3" json:"customer_display_name,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *InboxMessage_SalonEventPayload) Reset() {
+	*x = InboxMessage_SalonEventPayload{}
+	mi := &file_store_inbox_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InboxMessage_SalonEventPayload) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InboxMessage_SalonEventPayload) ProtoMessage() {}
+
+func (x *InboxMessage_SalonEventPayload) ProtoReflect() protoreflect.Message {
+	mi := &file_store_inbox_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InboxMessage_SalonEventPayload.ProtoReflect.Descriptor instead.
+func (*InboxMessage_SalonEventPayload) Descriptor() ([]byte, []int) {
+	return file_store_inbox_proto_rawDescGZIP(), []int{0, 2}
+}
+
+func (x *InboxMessage_SalonEventPayload) GetAppointmentUid() string {
+	if x != nil {
+		return x.AppointmentUid
+	}
+	return ""
+}
+
+func (x *InboxMessage_SalonEventPayload) GetAppointmentDate() string {
+	if x != nil {
+		return x.AppointmentDate
+	}
+	return ""
+}
+
+func (x *InboxMessage_SalonEventPayload) GetSlot() string {
+	if x != nil {
+		return x.Slot
+	}
+	return ""
+}
+
+func (x *InboxMessage_SalonEventPayload) GetServiceName() string {
+	if x != nil {
+		return x.ServiceName
+	}
+	return ""
+}
+
+func (x *InboxMessage_SalonEventPayload) GetWorkerName() string {
+	if x != nil {
+		return x.WorkerName
+	}
+	return ""
+}
+
+func (x *InboxMessage_SalonEventPayload) GetCustomerDisplayName() string {
+	if x != nil {
+		return x.CustomerDisplayName
+	}
+	return ""
+}
+
 var File_store_inbox_proto protoreflect.FileDescriptor
 
 const file_store_inbox_proto_rawDesc = "" +
 	"\n" +
-	"\x11store/inbox.proto\x12\vmemos.store\"\xe3\x03\n" +
+	"\x11store/inbox.proto\x12\vmemos.store\"\xa4\a\n" +
 	"\fInboxMessage\x122\n" +
 	"\x04type\x18\x01 \x01(\x0e2\x1e.memos.store.InboxMessage.TypeR\x04type\x12Q\n" +
 	"\fmemo_comment\x18\x02 \x01(\v2,.memos.store.InboxMessage.MemoCommentPayloadH\x00R\vmemoComment\x12Q\n" +
-	"\fmemo_mention\x18\x03 \x01(\v2,.memos.store.InboxMessage.MemoMentionPayloadH\x00R\vmemoMention\x1aU\n" +
+	"\fmemo_mention\x18\x03 \x01(\v2,.memos.store.InboxMessage.MemoMentionPayloadH\x00R\vmemoMention\x12N\n" +
+	"\vsalon_event\x18\x04 \x01(\v2+.memos.store.InboxMessage.SalonEventPayloadH\x00R\n" +
+	"salonEvent\x1aU\n" +
 	"\x12MemoCommentPayload\x12\x17\n" +
 	"\amemo_id\x18\x01 \x01(\x05R\x06memoId\x12&\n" +
 	"\x0frelated_memo_id\x18\x02 \x01(\x05R\rrelatedMemoId\x1aU\n" +
 	"\x12MemoMentionPayload\x12\x17\n" +
 	"\amemo_id\x18\x01 \x01(\x05R\x06memoId\x12&\n" +
-	"\x0frelated_memo_id\x18\x02 \x01(\x05R\rrelatedMemoId\"@\n" +
+	"\x0frelated_memo_id\x18\x02 \x01(\x05R\rrelatedMemoId\x1a\xf3\x01\n" +
+	"\x11SalonEventPayload\x12'\n" +
+	"\x0fappointment_uid\x18\x01 \x01(\tR\x0eappointmentUid\x12)\n" +
+	"\x10appointment_date\x18\x02 \x01(\tR\x0fappointmentDate\x12\x12\n" +
+	"\x04slot\x18\x03 \x01(\tR\x04slot\x12!\n" +
+	"\fservice_name\x18\x04 \x01(\tR\vserviceName\x12\x1f\n" +
+	"\vworker_name\x18\x05 \x01(\tR\n" +
+	"workerName\x122\n" +
+	"\x15customer_display_name\x18\x06 \x01(\tR\x13customerDisplayName\"\xba\x01\n" +
 	"\x04Type\x12\x14\n" +
 	"\x10TYPE_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fMEMO_COMMENT\x10\x01\x12\x10\n" +
-	"\fMEMO_MENTION\x10\x02B\t\n" +
+	"\fMEMO_MENTION\x10\x02\x12\x19\n" +
+	"\x15SALON_USER_REGISTERED\x10\x03\x12\x1c\n" +
+	"\x18SALON_APPOINTMENT_BOOKED\x10\x04\x12\x1e\n" +
+	"\x1aSALON_APPOINTMENT_MODIFIED\x10\x05\x12\x1f\n" +
+	"\x1bSALON_APPOINTMENT_CANCELLED\x10\x06B\t\n" +
 	"\apayloadB\x95\x01\n" +
 	"\x0fcom.memos.storeB\n" +
 	"InboxProtoP\x01Z)github.com/usememos/memos/proto/gen/store\xa2\x02\x03MSX\xaa\x02\vMemos.Store\xca\x02\vMemos\\Store\xe2\x02\x17Memos\\Store\\GPBMetadata\xea\x02\fMemos::Storeb\x06proto3"
@@ -303,22 +434,24 @@ func file_store_inbox_proto_rawDescGZIP() []byte {
 }
 
 var file_store_inbox_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_store_inbox_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_store_inbox_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_store_inbox_proto_goTypes = []any{
 	(InboxMessage_Type)(0),                  // 0: memos.store.InboxMessage.Type
 	(*InboxMessage)(nil),                    // 1: memos.store.InboxMessage
 	(*InboxMessage_MemoCommentPayload)(nil), // 2: memos.store.InboxMessage.MemoCommentPayload
 	(*InboxMessage_MemoMentionPayload)(nil), // 3: memos.store.InboxMessage.MemoMentionPayload
+	(*InboxMessage_SalonEventPayload)(nil),  // 4: memos.store.InboxMessage.SalonEventPayload
 }
 var file_store_inbox_proto_depIdxs = []int32{
 	0, // 0: memos.store.InboxMessage.type:type_name -> memos.store.InboxMessage.Type
 	2, // 1: memos.store.InboxMessage.memo_comment:type_name -> memos.store.InboxMessage.MemoCommentPayload
 	3, // 2: memos.store.InboxMessage.memo_mention:type_name -> memos.store.InboxMessage.MemoMentionPayload
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	4, // 3: memos.store.InboxMessage.salon_event:type_name -> memos.store.InboxMessage.SalonEventPayload
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_store_inbox_proto_init() }
@@ -329,6 +462,7 @@ func file_store_inbox_proto_init() {
 	file_store_inbox_proto_msgTypes[0].OneofWrappers = []any{
 		(*InboxMessage_MemoComment)(nil),
 		(*InboxMessage_MemoMention)(nil),
+		(*InboxMessage_SalonEvent)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -336,7 +470,7 @@ func file_store_inbox_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_store_inbox_proto_rawDesc), len(file_store_inbox_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

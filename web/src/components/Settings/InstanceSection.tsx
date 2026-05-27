@@ -3,6 +3,7 @@ import { isEqual } from "lodash-es";
 import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { identityProviderServiceClient } from "@/connect";
@@ -26,7 +27,7 @@ const InstanceSection = () => {
   const t = useTranslate();
   const customizeDialog = useDialog();
   const saveInstanceSetting = useInstanceSettingUpdater();
-  const { generalSetting: originalSetting, profile } = useInstance();
+  const { generalSetting: originalSetting, profile, fetchSetting } = useInstance();
   const [instanceGeneralSetting, setInstanceGeneralSetting] = useState<InstanceSetting_GeneralSetting>(originalSetting);
   const [identityProviderList, setIdentityProviderList] = useState<IdentityProvider[]>([]);
 
@@ -64,6 +65,8 @@ const InstanceSection = () => {
       }),
       errorContext: "Update general settings",
     });
+    await fetchSetting(InstanceSetting_Key.GENERAL);
+    toast.success(t("message.update-succeed"));
   };
 
   return (
@@ -74,6 +77,15 @@ const InstanceSection = () => {
             <Button variant="outline" onClick={customizeDialog.open}>
               {t("common.edit")}
             </Button>
+          </SettingListItem>
+          <SettingListItem label={t("setting.system.instance-url")} description={t("setting.system.instance-url-description")}>
+            <Input
+              className="max-w-md"
+              type="url"
+              placeholder={profile.instanceUrl || "https://salon.ajlab.uk"}
+              value={instanceGeneralSetting.instanceUrl}
+              onChange={(event) => updatePartialSetting({ instanceUrl: event.target.value.trim() })}
+            />
           </SettingListItem>
         </SettingList>
       </SettingGroup>

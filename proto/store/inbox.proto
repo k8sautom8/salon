@@ -15,11 +15,22 @@ message InboxMessage {
     int32 related_memo_id = 2;
   }
 
+  // Salon admin notification payload (appointment or registration events).
+  message SalonEventPayload {
+    string appointment_uid = 1;
+    string appointment_date = 2;
+    string slot = 3;
+    string service_name = 4;
+    string worker_name = 5;
+    string customer_display_name = 6;
+  }
+
   // The type of the inbox message.
   Type type = 1;
   oneof payload {
     MemoCommentPayload memo_comment = 2;
     MemoMentionPayload memo_mention = 3;
+    SalonEventPayload salon_event = 4;
   }
 
   enum Type {
@@ -28,5 +39,13 @@ message InboxMessage {
     MEMO_COMMENT = 1;
     // Memo mention notification.
     MEMO_MENTION = 2;
+    // A new member registered.
+    SALON_USER_REGISTERED = 3;
+    // A customer booked an appointment.
+    SALON_APPOINTMENT_BOOKED = 4;
+    // A customer changed an appointment (reschedule).
+    SALON_APPOINTMENT_MODIFIED = 5;
+    // A customer cancelled an appointment.
+    SALON_APPOINTMENT_CANCELLED = 6;
   }
 }

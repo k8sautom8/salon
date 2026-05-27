@@ -767,6 +767,7 @@ message UserNotification {
   oneof payload {
     MemoCommentPayload memo_comment = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
     MemoMentionPayload memo_mention = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+    SalonEventPayload salon_event = 9 [(google.api.field_behavior) = OUTPUT_ONLY];
   }
 
   message MemoCommentPayload {
@@ -801,6 +802,17 @@ message UserNotification {
     string related_memo_snippet = 4;
   }
 
+  // Salon admin notification details.
+  message SalonEventPayload {
+    string appointment_uid = 1;
+    string appointment_date = 2;
+    string slot = 3;
+    string service_name = 4;
+    string worker_name = 5;
+    string customer_display_name = 6;
+    string settings_url = 7;
+  }
+
   enum Status {
     STATUS_UNSPECIFIED = 0;
     UNREAD = 1;
@@ -811,6 +823,10 @@ message UserNotification {
     TYPE_UNSPECIFIED = 0;
     MEMO_COMMENT = 1;
     MEMO_MENTION = 2;
+    SALON_USER_REGISTERED = 3;
+    SALON_APPOINTMENT_BOOKED = 4;
+    SALON_APPOINTMENT_MODIFIED = 5;
+    SALON_APPOINTMENT_CANCELLED = 6;
   }
 }
 

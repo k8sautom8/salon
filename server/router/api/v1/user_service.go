@@ -263,6 +263,10 @@ func (s *APIV1Service) CreateUser(ctx context.Context, request *v1pb.CreateUserR
 		return nil, status.Errorf(codes.Internal, "failed to create user: %v", err)
 	}
 
+	if roleToAssign == store.RoleUser {
+		s.notifySalonAdminsUserRegistered(ctx, user)
+	}
+
 	return convertUserFromStore(user, user), nil
 }
 
@@ -1612,7 +1616,7 @@ func (s *APIV1Service) ListUserNotifications(ctx context.Context, request *v1pb.
 
 	notifications := []*v1pb.UserNotification{}
 	for _, inbox := range inboxes {
-		notification, err := s.convertInboxToUserNotificationWithUsersAndMemos(inbox, currentUser, usersByID, memosByID)
+		notification, err := s.convertInboxToUserNotificationWithUsersAndMemos(ctx, inbox, currentUser, usersByID, memosByID)
 		if err != nil {
 			if status.Code(err) == codes.NotFound {
 				slog.Warn("Skipping notification with missing user",
@@ -1764,7 +1768,7 @@ func (s *APIV1Service) convertInboxToUserNotification(ctx context.Context, inbox
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to list notification memos: %v", err)
 	}
-	return s.convertInboxToUserNotificationWithUsersAndMemos(inbox, viewer, usersByID, memosByID)
+	return s.convertInboxToUserNotificationWithUsersAndMemos(ctx, inbox, viewer, usersByID, memosByID)
 }
 
 func collectInboxMemoIDs(inboxes []*store.Inbox) []int32 {
@@ -1785,13 +1789,13 @@ func collectInboxMemoIDs(inboxes []*store.Inbox) []int32 {
 				memoIDs = append(memoIDs, payload.MemoId, payload.RelatedMemoId)
 			}
 		default:
-			// Ignore notification types without memo references.
+			// Salon and other types have no memo references.
 		}
 	}
 	return memoIDs
 }
 
-func (s *APIV1Service) convertInboxToUserNotificationWithUsersAndMemos(inbox *store.Inbox, viewer *store.User, usersByID map[int32]*store.User, memosByID map[int32]*store.Memo) (*v1pb.UserNotification, error) {
+func (s *APIV1Service) convertInboxToUserNotificationWithUsersAndMemos(ctx context.Context, inbox *store.Inbox, viewer *store.User, usersByID map[int32]*store.User, memosByID map[int32]*store.Memo) (*v1pb.UserNotification, error) {
 	receiver := usersByID[inbox.ReceiverID]
 	if receiver == nil {
 		return nil, status.Errorf(codes.NotFound, "notification receiver not found")
@@ -1841,6 +1845,16 @@ func (s *APIV1Service) convertInboxToUserNotificationWithUsersAndMemos(inbox *st
 			if payload != nil {
 				notification.Payload = &v1pb.UserNotification_MemoMention{
 					MemoMention: payload,
+				}
+			}
+		case storepb.InboxMessage_SALON_USER_REGISTERED,
+			storepb.InboxMessage_SALON_APPOINTMENT_BOOKED,
+			storepb.InboxMessage_SALON_APPOINTMENT_MODIFIED,
+			storepb.InboxMessage_SALON_APPOINTMENT_CANCELLED:
+			notification.Type = convertSalonInboxTypeToAPI(inbox.Message.Type)
+			if payload := convertSalonEventNotificationPayload(inbox.Message, s.effectiveInstanceURL(ctx)); payload != nil {
+				notification.Payload = &v1pb.UserNotification_SalonEvent{
+					SalonEvent: payload,
 				}
 			}
 		default:

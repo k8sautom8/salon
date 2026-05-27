@@ -213,6 +213,7 @@ func (s *APIV1Service) resolveSSOUser(ctx context.Context, currentUser *store.Us
 		}
 		return nil, status.Errorf(codes.Internal, "failed to create user identity, error: %v", err)
 	}
+	s.notifySalonAdminsUserRegistered(ctx, user)
 	return user, nil
 }
 

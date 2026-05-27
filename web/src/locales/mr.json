@@ -600,6 +600,8 @@
       "max-upload-size-hint": "शिफारस केलेले मूल्य 32 MiB आहे.",
       "removed-completed-task-list-items": "पूर्ण झालेल्या कार्यसूची आयटम हटवणे सक्षम करा",
       "server-name": "सर्व्हरचे नाव",
+      "instance-url": "सार्वजनिक साइट URL",
+      "instance-url-description": "सूचना ईमेल आणि लिंकसाठी (उदा. https://salon.ajlab.uk). रिक्त असल्यास सर्व्हर MEMOS_INSTANCE_URL वापरला जातो.",
       "title": "सामान्य",
       "label": "प्रणाली"
     },
@@ -707,8 +709,24 @@
       "home": "होम",
       "visit": "भेट",
       "book": "बुक",
+      "notifications": "सूचना",
       "profile": "प्रोफाइल",
       "settings": "सेटिंग्ज"
+    },
+    "notifications": {
+      "title": "सूचना",
+      "unread": "न वाचलेली",
+      "empty": "अद्याप सूचना नाहीत.",
+      "empty-unread": "सर्व पाहिलेले.",
+      "email-hint": "ईमेल सूचना साठी सेटिंग्ज → Notification (SMTP / Gmail).",
+      "user-registered": "{{name}} ने नवीन सदस्य नोंदणी केली.",
+      "appointment-booked": "{{customer}} ने {{date}} रोजी {{slot}} वाजता {{worker}} सोबत {{service}} बुक केले.",
+      "appointment-modified": "{{customer}} ने अपॉइंटमेंट बदलले: {{date}} {{slot}}, {{service}}, {{worker}}.",
+      "appointment-cancelled": "{{customer}} ने {{date}} {{slot}} वाजता {{service}} ({{worker}}) रद्द केले.",
+      "unknown": "नवीन क्रियाकलाप.",
+      "view-appointments": "अपॉइंटमेंट पहा",
+      "mark-read": "वाचले म्हणून चिन्हांकित",
+      "deleted": "सूचना काढली"
     },
     "auth": {
       "back": "← सॅलूनकडे परत",

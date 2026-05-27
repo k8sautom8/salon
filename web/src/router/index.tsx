@@ -32,6 +32,7 @@ const Home = lazyWithReload(() => import("@/pages/Home"));
 const SalonHome = lazyWithReload(() => import("@/pages/salon/SalonHome"));
 const SalonBook = lazyWithReload(() => import("@/pages/salon/SalonBook"));
 const SalonVisit = lazyWithReload(() => import("@/pages/salon/SalonVisit"));
+const SalonNotifications = lazyWithReload(() => import("@/pages/salon/SalonNotifications"));
 const SalonProfile = lazyWithReload(() => import("@/pages/salon/SalonProfile"));
 const SalonLayout = lazyWithReload(() => import("@/layouts/SalonLayout"));
 const MemoDetail = lazyWithReload(() => import("@/pages/MemoDetail"));
@@ -94,6 +95,7 @@ export const routeConfig: RouteObject[] = [
                 children: [
                   { path: Routes.SALON_PROFILE.slice(1), element: <SalonProfile /> },
                   { path: Routes.SETTING.slice(1), element: <Setting /> },
+                  { path: Routes.SALON_NOTIFICATIONS.slice(1), element: <SalonNotifications /> },
                 ],
               },
             ],
